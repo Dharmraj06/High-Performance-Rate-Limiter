@@ -83,6 +83,16 @@ cmake --build build-release -j8
 ctest --test-dir build-release -j8 --output-on-failure
 ctest --test-dir build-release -R token_bucket_test --output-on-failure     # by name pattern
 
+# Python tests, under a minute. They need Redis on 6390 and build-release/riskgate_gateway (or RISKGATE_BUILD_DIR).
+.venv/bin/pytest -n 4 --dist loadfile
+.venv/bin/pytest tests_py/integration/test_proxy.py -k head
+
+# Gateway with demo shop and simulated clients, each in its own terminal
+.venv/bin/python -m uvicorn riskgate.demo_api.app:app --port 9000 --no-access-log --timeout-keep-alive 75
+TRUSTED_PROXIES=127.0.0.1 ./build-release/riskgate_gateway      # settings: gateway/src/config.cpp
+.venv/bin/python -m riskgate.training.record --out .scratch/run/events.jsonl.gz     # Ctrl+C to finish
+.venv/bin/python -m riskgate.traffic.runner --split bootstrap --seed 1 --seconds 45 --out .scratch/run
+
 python3 scripts/check_clock.py      # ~1 min; must pass before any timed experiment (section 5)
 
 # Benchmarks. final_benchmark writes final.json to the current directory.
@@ -114,7 +124,17 @@ python3 scripts/check_clock.py      # ~1 min; must pass before any timed experim
 
 Limits of `redisTokenBucketLimiter` that rule it out for the RiskGate request path: one connection behind one mutex, the full script sent with `EVAL` on every call, no command timeout, and every request rejected when Redis is down.
 
-### RiskGate: approved design, **not implemented yet**
+### RiskGate
+
+**Implemented:** the C++ gateway (`gateway/`), demo API, traffic agents and event recorder (`riskgate/`). **Not implemented yet:** everything in the Python risk service below, so nothing sets tiers except tests.
+
+- `gatewayServer.cpp` is the request path: `beforeRouting` identifies and limits, `forward` proxies, `afterResponse` queues the event. httplib runs these on one thread, which is why a `thread_local` context links them.
+- `riskLimiter.cpp` borrows a Redis connection per call. `gateway/lua/risk_token_bucket.lua` is compiled into the binary, so rebuild after editing it.
+- The event fields are defined twice and must match: `eventPublisher.cpp` and `riskgate/events.py`.
+- An agent (`riskgate/traffic/agents_*.py`) acts only through its `Session`. Using the clock or global `random` directly would break repeatability.
+- Outage tests use `RedisRelay` in `tests_py/integration/support.py`. Never stop Redis for a test.
+- Requests that httplib itself rejects (malformed, or a URI over 8 KB) get no event and no limit; they never reach the upstream.
+- A POST is never sent twice, so it gets a 502 if the upstream closes an idle connection at that moment. Keep the upstream's keep-alive timeout long.
 
 ```
 client -> C++ gateway :8088 -> demo API :9000
@@ -126,7 +146,7 @@ client -> C++ gateway :8088 -> demo API :9000
            Python risk service :9100   windows -> features -> scorer -> tier policy
 ```
 
-Decisions that must hold:
+Design decisions that must hold:
 
 - **The request path never waits for Python.** Events go through a bounded queue that drops and counts when full.
 - **Clients are scored, not requests.** Every 2 s, over 60 s and 600 s windows, and only with at least 20 requests.

@@ -147,6 +147,63 @@ rl_add_test(cleanup_test)
 rl_add_test(redis_token_bucket_test)
 
 
+# ── RiskGate gateway ─────────────────────────────────────────────────────────
+# The Lua script is compiled into the gateway, so there is no file to deploy.
+set(RISK_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/gateway/lua/risk_token_bucket.lua)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${RISK_SCRIPT})
+file(READ ${RISK_SCRIPT} RISK_SCRIPT_TEXT)
+file(CONFIGURE
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/generated/riskTokenBucketScript.h
+    CONTENT "#pragma once\n\ninline constexpr const char *riskTokenBucketScript = R\"LUA(@RISK_SCRIPT_TEXT@)LUA\";\n"
+    @ONLY
+)
+
+add_library(riskgate_core STATIC
+    gateway/src/config.cpp
+    gateway/src/requestIdentity.cpp
+    gateway/src/riskLimiter.cpp
+    gateway/src/eventPublisher.cpp
+    src/tokenBucketLimiter.cpp
+)
+
+target_include_directories(riskgate_core PUBLIC
+    gateway/include
+    include
+    ${hiredis_SOURCE_DIR}
+    ${CMAKE_CURRENT_BINARY_DIR}/generated
+)
+
+target_link_libraries(riskgate_core PUBLIC hiredis pthread)
+target_compile_options(riskgate_core PRIVATE -Wall -Wextra)
+
+
+add_executable(riskgate_gateway
+    gateway/src/main.cpp
+    gateway/src/gatewayServer.cpp
+)
+
+target_include_directories(riskgate_gateway SYSTEM PRIVATE external)
+target_link_libraries(riskgate_gateway PRIVATE riskgate_core)
+target_compile_options(riskgate_gateway PRIVATE -Wall -Wextra)
+
+# httplib rejects longer paths and form bodies. Its defaults, 256 characters
+# and 8 KB, are short for a proxy; forms get the same 1 MB limit as other bodies.
+target_compile_definitions(riskgate_gateway PRIVATE
+    CPPHTTPLIB_REGEX_ROUTE_PATH_MAX_LENGTH=2048
+    CPPHTTPLIB_FORM_URL_ENCODED_PAYLOAD_MAX_LENGTH=1048576
+)
+
+
+add_executable(gateway_unit_test gateway/tests/gatewayUnitTest.cpp)
+target_link_libraries(gateway_unit_test PRIVATE riskgate_core)
+rl_add_test(gateway_unit_test)
+
+# Needs RiskGate's Redis, like redis_token_bucket_test.
+add_executable(risk_limiter_test gateway/tests/riskLimiterTest.cpp)
+target_link_libraries(risk_limiter_test PRIVATE riskgate_core)
+rl_add_test(risk_limiter_test)
+
+
 if(RL_BUILD_BENCHMARKS)
 
 # ── Google Benchmark ─────────────────────────────────────────────────────────

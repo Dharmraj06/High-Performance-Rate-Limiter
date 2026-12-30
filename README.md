@@ -239,11 +239,15 @@ Add `-DRL_BUILD_BENCHMARKS=OFF` to skip the benchmark programs and the Google Be
 # Start a separate Redis for this project on 127.0.0.1:6390 (no persistence)
 scripts/dev_up.sh
 
-# Run all 8 test programs. Assertions stay active in Release builds.
+# Run all 10 C++ test programs. Assertions stay active in Release builds.
 ctest --test-dir build -j8 --output-on-failure
 
 # Run one test
 ctest --test-dir build -R token_bucket_test --output-on-failure
+
+# Python tests of the RiskGate gateway and traffic agents (once: scripts/setup.sh).
+# They use the gateway in build-release/; set RISKGATE_BUILD_DIR=build for this directory.
+RISKGATE_BUILD_DIR=build .venv/bin/pytest -n 4 --dist loadfile
 
 # Stop that Redis again
 scripts/dev_down.sh
@@ -279,6 +283,28 @@ curl -i http://127.0.0.1:8080/unlimited
 # Test rate limiting (Capacity: 10, Refill: 1 req/sec)
 for i in {1..12}; do curl -s -i http://127.0.0.1:8080/limited | grep -E "HTTP|X-RateLimit|Retry-After|message"; done
 ```
+</details>
+
+<details>
+<summary><b>5. Running the RiskGate Gateway (in development)</b></summary>
+
+A reverse proxy that limits each client address and records every request in a Redis stream. It already enforces risk tiers (`rg:risk:<ip>`), but the service that will detect abuse and set them does not exist yet.
+
+```bash
+scripts/setup.sh && scripts/dev_up.sh
+
+# Demo shop on port 9000, gateway on port 8088. Run each in its own terminal.
+.venv/bin/python -m uvicorn riskgate.demo_api.app:app --port 9000 --no-access-log --timeout-keep-alive 75
+TRUSTED_PROXIES=127.0.0.1 ./build/riskgate_gateway
+
+curl -i http://127.0.0.1:8088/products/1
+
+# Simulated clients, legitimate and abusive. Labels go to .scratch/traffic/labels.jsonl.gz
+.venv/bin/python -m riskgate.traffic.runner --split bootstrap --seed 1 --seconds 45 --out .scratch/traffic
+
+curl -s http://127.0.0.1:8088/__gateway/metrics
+```
+Settings are environment variables, listed in `gateway/src/config.cpp`.
 </details>
 
 ---
@@ -321,6 +347,9 @@ rate-limiter/
 ├── benchmark_results/                  # Recorded benchmark outputs
 │   ├── baseline.json                   # Baseline benchmark data
 │   └── final.json                      # Final 64-shard results
+├── gateway/                            # RiskGate C++ gateway: include, src, lua, tests
+├── riskgate/                           # RiskGate Python package: demo API, traffic, recorder
+├── tests_py/                           # Python unit and integration tests
 ├── scripts/                            # Setup, local Redis and clock check
 └── docs/riskgate/                      # RiskGate roadmap (in development)
 ```

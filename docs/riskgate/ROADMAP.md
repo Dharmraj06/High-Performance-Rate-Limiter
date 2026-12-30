@@ -10,7 +10,9 @@ The safety rules and the design decisions that must hold are in [CLAUDE.md](../.
 | Phase | State |
 |---|---|
 | 0. Repository preparation | Done |
-| 1 to 7 | Not started |
+| 1. C++ gateway (G1 to G4) | Done |
+| 2. Demo API and traffic (D1 to D3) | Done |
+| 3 to 7 | Not started |
 
 ## Tasks
 
@@ -18,7 +20,7 @@ The safety rules and the design decisions that must hold are in [CLAUDE.md](../.
 | ID | Level | Task | Accepted when |
 |---|---|---|---|
 | G1 | L1 | Configuration, route template, client key | Invalid configuration or a tier that is not stricter stops startup; `/orders/1042` becomes `/orders/{id}`; IPv6 grouped by `/64` |
-| G2 | L1 | Risk-aware token bucket: Lua script, one connection per thread, `EVALSHA`, 50 ms timeouts, breaker, local fallback | 8 threads never exceed one bucket; pausing does not reset a restricted client; a stalled Redis falls back within about 50 ms |
+| G2 | L1 | Risk-aware token bucket: Lua script, one connection per concurrent call, `EVALSHA`, 50 ms timeouts, breaker, local fallback | 8 threads never exceed one bucket; pausing does not reset a restricted client; a stalled Redis falls back within about 50 ms |
 | G3 | L1 | Reverse proxy, `X-Request-Id`, health and metrics | Responses match a direct upstream call; 429 has `Retry-After`; 502 or 504 when the upstream fails; a forged `X-Forwarded-For` is ignored |
 | G4 | L1 | Event publisher: bounded queue, batched `XADD` | 1,000 requests give 1,000 events; an outage drops and counts events without affecting requests |
 
@@ -99,4 +101,5 @@ Do not run load tests in parallel with anything, or heavy builds during E3 and E
 - **Temporary work**, including the fresh-clone check, stays inside the project.
 - **Clock gate (new):** `scripts/check_clock.py` must pass before E2, E3, E6 and Q2. On 30 December it failed on the
   development machine: the wall clock jumped back about 2.5 s every 27 s and the steady clock ran about 9.4% fast.
+- **Outage tests** stall a relay in front of Redis on 6390 instead of stopping or duplicating Redis.
 - **Pushes:** each push to `main` deploys the website on Vercel, so commits are pushed in batches.
