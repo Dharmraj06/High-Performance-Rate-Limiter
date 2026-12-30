@@ -6,7 +6,18 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(RL_BUILD_BENCHMARKS "Build the benchmark programs (downloads Google Benchmark)" ON)
+
 include(FetchContent)
+include(CTest)
+
+# Registers a test. Release builds define NDEBUG, which would remove every
+# assert, so it is undefined again for test programs.
+function(rl_add_test target)
+    target_compile_options(${target} PRIVATE -UNDEBUG)
+    add_test(NAME ${target} COMMAND ${target})
+    set_tests_properties(${target} PROPERTIES TIMEOUT 60)
+endfunction()
 
 # ── hiredis (Redis C Client) ─────────────────────────────────────────────────
 FetchContent_Declare(
@@ -96,6 +107,7 @@ target_link_libraries(concurrency_multi_client_test PRIVATE pthread)
 
 
 add_executable(cleanup_test
+    tests/cleanupTest.cpp
     src/fixedWindowLimiter.cpp
     src/slidingWindowLimiter.cpp
     src/slidingWindowCounterLimiter.cpp
@@ -122,6 +134,20 @@ target_link_libraries(redis_token_bucket_test PRIVATE
     pthread
 )
 
+
+rl_add_test(fixed_window_test)
+rl_add_test(sliding_window_test)
+rl_add_test(token_bucket_test)
+rl_add_test(sliding_window_counter_test)
+rl_add_test(concurrency_test)
+rl_add_test(concurrency_multi_client_test)
+rl_add_test(cleanup_test)
+
+# Needs RiskGate's Redis (scripts/dev_up.sh). Fails if it is not running.
+rl_add_test(redis_token_bucket_test)
+
+
+if(RL_BUILD_BENCHMARKS)
 
 # ── Google Benchmark ─────────────────────────────────────────────────────────
 FetchContent_Declare(
@@ -171,3 +197,5 @@ target_link_libraries(final_benchmark PRIVATE
     hiredis
     pthread
 )
+
+endif()

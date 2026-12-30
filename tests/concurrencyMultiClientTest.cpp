@@ -46,6 +46,7 @@ int main(){
     }
     else{
         cout<<"multi client concurrency test failed"<<endl;
+        return 1;
     }
 
     return 0;

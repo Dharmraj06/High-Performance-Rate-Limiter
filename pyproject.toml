@@ -1,0 +1,17 @@
+[project]
+name = "riskgate"
+version = "0.1.0"
+description = "Behaviour-based API abuse detection with adaptive rate limiting"
+requires-python = ">=3.12"
+# Exact versions, including transitive ones, are pinned in requirements.lock.
+dependencies = [
+    "aiohttp", "fastapi", "hiredis", "numpy", "pandas", "python-multipart",
+    "redis", "scikit-learn", "uvicorn", "xgboost-cpu",
+]
+
+[project.optional-dependencies]
+dev = ["httpx", "matplotlib", "pytest", "pytest-xdist"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests_py"]
+pythonpath = ["."]

@@ -145,7 +145,7 @@ flowchart TD
 
 - **Zero Dedicated Background Threads**: Memory reclamation runs opportunistically inside shard locks during normal calls.
 - **Isolated Shard Cleanup**: Cleanup scans only the locked shard, avoiding global table locking.
-- **Explicit Cleanup API**: `cleanup(currTime)` is provided for deterministic on-demand memory reclamation.
+- **Explicit Cleanup API**: `deleteOldClients(currTime)` is provided for deterministic on-demand memory reclamation.
 
 ---
 
@@ -228,24 +228,25 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 # Compile all targets
 cmake --build build -j$(nproc)
 ```
+
+Add `-DRL_BUILD_BENCHMARKS=OFF` to skip the benchmark programs and the Google Benchmark download.
 </details>
 
 <details>
 <summary><b>2. Running Tests</b></summary>
 
 ```bash
-# Ensure Redis server is active
-redis-server --daemonize yes
+# Start a separate Redis for this project on 127.0.0.1:6390 (no persistence)
+scripts/dev_up.sh
 
-# Execute all test suites
-./build/fixed_window_test
-./build/sliding_window_test
-./build/token_bucket_test
-./build/sliding_window_counter_test
-./build/concurrency_test
-./build/concurrency_multi_client_test
-./build/cleanup_test
-./build/redis_token_bucket_test
+# Run all 8 test programs. Assertions stay active in Release builds.
+ctest --test-dir build -j8 --output-on-failure
+
+# Run one test
+ctest --test-dir build -R token_bucket_test --output-on-failure
+
+# Stop that Redis again
+scripts/dev_down.sh
 ```
 </details>
 
@@ -253,7 +254,8 @@ redis-server --daemonize yes
 <summary><b>3. Running Benchmarks</b></summary>
 
 ```bash
-# Standalone std::chrono benchmark suite (measures all 5 limiters)
+# Standalone std::chrono benchmark suite (measures all 5 limiters).
+# Uses Redis on REDIS_PORT (default 6390) and writes final.json to the current directory.
 ./build/final_benchmark
 
 # Google Benchmark micro-benchmarking suite
@@ -266,7 +268,8 @@ redis-server --daemonize yes
 <summary><b>4. Running the HTTP Server</b></summary>
 
 ```bash
-# Start HTTP rate limiter daemon on port 8080
+# Start Redis, then the HTTP rate limiter on port 8080. It uses REDIS_PORT (default 6390).
+scripts/dev_up.sh
 ./build/rate_limiter
 
 # Verify endpoints via curl
@@ -292,6 +295,7 @@ rate-limiter/
 │   ├── slidingWindowCounterLimiter.h   # Sliding Window Counter limiter
 │   ├── tokenBucketLimiter.h            # In-Memory Token Bucket limiter
 │   ├── redisTokenBucketLimiter.h       # Redis Distributed Token Bucket limiter
+│   ├── redisPort.h                     # Redis port for the programs (REDIS_PORT)
 │   ├── rateLimitResult.h               # RateLimitResult structure definition
 │   └── httpServer.h                    # HTTP server wrapper
 ├── src/                                # Implementation files
@@ -314,9 +318,11 @@ rate-limiter/
 ├── benchmarks/                         # Benchmark implementations
 │   ├── rate_limiter_benchmark.cpp      # Google Benchmark suite
 │   └── final_benchmark.cpp             # Standalone std::chrono benchmark suite
-└── benchmark_results/                  # Recorded benchmark outputs
-    └── baseline/
-        └── baseline.json               # Baseline benchmark data
+├── benchmark_results/                  # Recorded benchmark outputs
+│   ├── baseline.json                   # Baseline benchmark data
+│   └── final.json                      # Final 64-shard results
+├── scripts/                            # Setup, local Redis and clock check
+└── docs/riskgate/                      # RiskGate roadmap (in development)
 ```
 
 ---

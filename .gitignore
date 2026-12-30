@@ -1,2 +1,6 @@
 build/
 dump.rdb
+build-release/
+.venv/
+.scratch/
+.tools/

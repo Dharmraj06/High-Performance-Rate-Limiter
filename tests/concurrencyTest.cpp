@@ -43,6 +43,7 @@ int main(){
     }
     else{
         cout<<"concurrency test failed"<<endl;
+        return 1;
     }
 
     return 0;

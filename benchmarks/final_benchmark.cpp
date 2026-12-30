@@ -12,6 +12,7 @@
 #include "slidingWindowCounterLimiter.h"
 #include "tokenBucketLimiter.h"
 #include "redisTokenBucketLimiter.h"
+#include "redisPort.h"
 
 using namespace std;
 using namespace chrono;
@@ -498,7 +499,9 @@ int main()
     {
         redisTokenBucketLimiter limiter(
             capacity,
-            refillRate
+            refillRate,
+            "127.0.0.1",
+            redisPortFromEnv()
         );
 
         if (limiter.isConnected())
