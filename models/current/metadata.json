@@ -1,0 +1,110 @@
+{
+ "kind": "logistic",
+ "sha256": "c6999241e78f815b7c71ba86f4120ee687ffdbcf79bcd8d573b63498b8e5d386",
+ "feature_hash": "2145485077d66513",
+ "features": [
+  "rate_60",
+  "rate_600",
+  "burst_ratio",
+  "active_fraction_600",
+  "iat_cv_600",
+  "template_diversity_600",
+  "path_diversity_600",
+  "template_entropy_600",
+  "top_template_share_600",
+  "sequential_id_ratio_600",
+  "auth_fail_ratio_600",
+  "not_found_ratio_600",
+  "client_error_ratio_600",
+  "login_share_600",
+  "write_share_600"
+ ],
+ "thresholds": {
+  "throttle": 0.5,
+  "restrict": 0.8
+ },
+ "training": {
+  "note": "Bootstrap model from simulated traffic, to be replaced in phase 5. Not evaluated.",
+  "git_commit": "e7025ab8695e4ce017ac284b0aa662c36a57ba35",
+  "features_file": "bootstrap.csv.gz",
+  "features_sha256": "208a753b38e82a46bfd05267ce039d4b573a4fc43bcb77981c8011f150fd3225",
+  "seed": 1,
+  "episodes": {
+   "train": 334,
+   "validation": 141
+  },
+  "versions": {
+   "numpy": "2.6.0",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.10.0"
+  },
+  "validation_by_agent": {
+   "A1": {
+    "episodes": 7,
+    "throttled": 7,
+    "restricted": 7,
+    "median_seconds_to_throttle": 4.0
+   },
+   "A2": {
+    "episodes": 7,
+    "throttled": 7,
+    "restricted": 7,
+    "median_seconds_to_throttle": 6.0
+   },
+   "A3": {
+    "episodes": 7,
+    "throttled": 7,
+    "restricted": 7,
+    "median_seconds_to_throttle": 2.0
+   },
+   "A4": {
+    "episodes": 7,
+    "throttled": 6,
+    "restricted": 5,
+    "median_seconds_to_throttle": 4.0
+   },
+   "A5": {
+    "episodes": 7,
+    "throttled": 7,
+    "restricted": 7,
+    "median_seconds_to_throttle": 2.0
+   },
+   "N1": {
+    "episodes": 16,
+    "throttled": 0,
+    "restricted": 0,
+    "median_seconds_to_throttle": null
+   },
+   "N2": {
+    "episodes": 18,
+    "throttled": 0,
+    "restricted": 0,
+    "median_seconds_to_throttle": null
+   },
+   "N3": {
+    "episodes": 18,
+    "throttled": 0,
+    "restricted": 0,
+    "median_seconds_to_throttle": null
+   },
+   "N4": {
+    "episodes": 18,
+    "throttled": 0,
+    "restricted": 0,
+    "median_seconds_to_throttle": null
+   },
+   "N5": {
+    "episodes": 18,
+    "throttled": 0,
+    "restricted": 0,
+    "median_seconds_to_throttle": null
+   },
+   "N6": {
+    "episodes": 18,
+    "throttled": 0,
+    "restricted": 0,
+    "median_seconds_to_throttle": null
+   }
+  }
+ }
+}
