@@ -1,4 +1,5 @@
 import sys
+import uuid
 from pathlib import Path
 
 import pytest
@@ -22,6 +23,15 @@ def redis():
 def upstream():
     with support.echo_server() as server:
         yield server
+
+
+@pytest.fixture
+def prefix(redis):
+    """A Redis prefix for one test. Its keys are deleted one by one afterwards."""
+    prefix = f"rg:test-{uuid.uuid4().hex[:12]}:"
+    yield prefix
+    for key in redis.scan_iter(f"{prefix}*"):
+        redis.delete(key)
 
 
 @pytest.fixture

@@ -9,6 +9,8 @@ import time
 import pytest
 
 import support
+from riskgate.events import STREAM_KEY
+from riskgate.training.simulate import describe_path
 
 
 @pytest.fixture(scope="module")
@@ -175,3 +177,14 @@ def test_port_in_use():
                                 text=True, timeout=5)
     assert result.returncode == 1
     assert port in result.stderr
+
+
+@pytest.mark.parametrize("target", [
+    "/", "//login/", "/orders/1042?x=1", "/users/7/orders/42/", "/a%2Fb/%E2%82%AC%20", "/f/0123456789abcdef0", "/f/abcdef",
+    "/items/123e4567-e89b-12d3-a456-426614174000", "/orders/99999999999999999999", "/.git/config", "/" + "y" * 300,
+])
+def test_simulator_describes_paths_like_the_gateway(client, redis, target):
+    rid = client.send("GET", target).headers["X-Request-Id"]
+    event = support.wait_for(lambda: next((f for _, f in redis.xrevrange(STREAM_KEY, count=5000) if f["rid"] == rid),
+                                          None), message="the event")
+    assert describe_path(target) == (event["tpl"], event["obj_id"], event["path_h"])

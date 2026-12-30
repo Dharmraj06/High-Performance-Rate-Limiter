@@ -286,25 +286,33 @@ for i in {1..12}; do curl -s -i http://127.0.0.1:8080/limited | grep -E "HTTP|X-
 </details>
 
 <details>
-<summary><b>5. Running the RiskGate Gateway (in development)</b></summary>
+<summary><b>5. Running RiskGate (in development)</b></summary>
 
-A reverse proxy that limits each client address and records every request in a Redis stream. It already enforces risk tiers (`rg:risk:<ip>`), but the service that will detect abuse and set them does not exist yet.
+A reverse proxy limits each client address and records every request in a Redis stream. A background service scores the behaviour of clients every two seconds and tightens the limits of suspicious ones, first to `THROTTLE` and then to `RESTRICT`. Requests never wait for it.
+
+The included models are trained on simulated traffic and have not been evaluated yet, so do not draw conclusions about accuracy from them.
 
 ```bash
 scripts/setup.sh && scripts/dev_up.sh
 
-# Demo shop on port 9000, gateway on port 8088. Run each in its own terminal.
+# The whole story in about 3 minutes, on ports of its own: attackers are tightened, others are not,
+# and the gateway keeps working when the risk service or Redis fails. Builds into build-release/ first.
+make demo
+
+# Or run the parts yourself. Demo shop on port 9000, gateway on port 8088, risk service on port 9100. Run each in its own terminal.
 .venv/bin/python -m uvicorn riskgate.demo_api.app:app --port 9000 --no-access-log --timeout-keep-alive 75
 TRUSTED_PROXIES=127.0.0.1 ./build/riskgate_gateway
+.venv/bin/python -m riskgate.service       # SCORER=rules for rules instead of the model
 
 curl -i http://127.0.0.1:8088/products/1
 
 # Simulated clients, legitimate and abusive. Labels go to .scratch/traffic/labels.jsonl.gz
 .venv/bin/python -m riskgate.traffic.runner --split bootstrap --seed 1 --seconds 45 --out .scratch/traffic
 
+curl -s http://127.0.0.1:9100/clients       # riskiest clients, with reasons
 curl -s http://127.0.0.1:8088/__gateway/metrics
 ```
-Settings are environment variables, listed in `gateway/src/config.cpp`.
+Settings are environment variables, listed in `gateway/src/config.cpp` and `riskgate/service/app.py`. `make train` trains the models again.
 </details>
 
 ---
@@ -348,7 +356,8 @@ rate-limiter/
 │   ├── baseline.json                   # Baseline benchmark data
 │   └── final.json                      # Final 64-shard results
 ├── gateway/                            # RiskGate C++ gateway: include, src, lua, tests
-├── riskgate/                           # RiskGate Python package: demo API, traffic, recorder
+├── riskgate/                           # RiskGate Python package: features, risk service, training, demo
+├── models/                             # Trained models and rules, with metadata
 ├── tests_py/                           # Python unit and integration tests
 ├── scripts/                            # Setup, local Redis and clock check
 └── docs/riskgate/                      # RiskGate roadmap (in development)

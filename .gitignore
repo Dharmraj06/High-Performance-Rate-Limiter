@@ -4,3 +4,5 @@ build-release/
 .venv/
 .scratch/
 .tools/
+data/raw/
+data/features/

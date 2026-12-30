@@ -13,22 +13,7 @@ from riskgate.traffic.agents_abuse import wordlist
 from riskgate.traffic.manifest import Episode, build_manifest
 from riskgate.traffic.runner import AGENTS, run_episode
 from riskgate.traffic.session import Reply
-
-
-class VirtualClockLoop(asyncio.SelectorEventLoop):
-    """Jumps to the next timer instead of sleeping."""
-
-    def __init__(self):
-        super().__init__()
-        self._now = 0.0
-
-    def time(self):
-        return self._now
-
-    def _run_once(self):
-        if not self._ready and self._scheduled:
-            self._now = max(self._now, self._scheduled[0]._when)
-        super()._run_once()
+from riskgate.training.simulate import VirtualClockLoop
 
 
 def play(agent, *, seed=1, seconds=300, split="closed_loop", refuse_every=0, api=True):

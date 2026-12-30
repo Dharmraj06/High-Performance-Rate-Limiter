@@ -35,13 +35,11 @@ struct Event
     std::int64_t latencyUs = 0;
 };
 
-// Sends events to the Redis stream from a background thread. push() never
+// Sends events to the Redis stream <prefix>events from a background thread. push() never
 // waits for Redis: when the queue is full the event is dropped and counted.
 class EventPublisher
 {
 public:
-    static constexpr const char *streamKey = "rg:events";
-
     explicit EventPublisher(const Config &config);
     ~EventPublisher(); // sends what is still queued, then stops
     EventPublisher(const EventPublisher &) = delete;
@@ -60,6 +58,7 @@ private:
     std::size_t send(const std::vector<Event> &batch); // returns how many were stored
 
     const Config config_;
+    const std::string streamKey_;
 
     mutable std::mutex mutex_;
     std::condition_variable wake_;

@@ -40,6 +40,7 @@ struct Config
 
     std::string redisHost = "127.0.0.1";
     int redisPort = 6390;
+    std::string redisPrefix = "rg:"; // of all keys; lets separate systems share one Redis
     int redisTimeoutMs = 50; // connect and command timeout on the request path
     int redisRetryMs = 500;  // how long to stay on the local fallback before probing again
 

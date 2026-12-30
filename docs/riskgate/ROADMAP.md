@@ -12,7 +12,9 @@ The safety rules and the design decisions that must hold are in [CLAUDE.md](../.
 | 0. Repository preparation | Done |
 | 1. C++ gateway (G1 to G4) | Done |
 | 2. Demo API and traffic (D1 to D3) | Done |
-| 3 to 7 | Not started |
+| 3. Features, policy, scorers (F1 to F4) | Done. The models are bootstrap models and have not been evaluated |
+| 4. Live loop and demo (R1, R2) | Done |
+| 5 to 7 | Not started |
 
 ## Tasks
 
@@ -102,4 +104,11 @@ Do not run load tests in parallel with anything, or heavy builds during E3 and E
 - **Clock gate (new):** `scripts/check_clock.py` must pass before E2, E3, E6 and Q2. On 30 December it failed on the
   development machine: the wall clock jumped back about 2.5 s every 27 s and the steady clock ran about 9.4% fast.
 - **Outage tests** stall a relay in front of Redis on 6390 instead of stopping or duplicating Redis.
+- **Bootstrap data is simulated** (`riskgate/training/simulate.py`), because the clock check fails: the same agents
+  and demo API on a virtual clock. In one comparison of 160 clients it led to the same number of throttled clients per
+  behaviour as recorded traffic. It is not a substitute for the recorded dataset of E3.
+- **For E4:** clients are hardest to judge in their first minute, above all the partner sync (N4). Training must
+  include early windows, and thresholds need many validation clients. With 36 of them, 7 of 20 partner clients were
+  wrongly throttled in a live run.
+- **`REDIS_PREFIX`** (default `rg:`) separates the keys of tests and demos from a running system.
 - **Pushes:** each push to `main` deploys the website on Vercel, so commits are pushed in batches.

@@ -20,7 +20,7 @@ constexpr timeval redisTimeout{0, 500000}; // background only, so it can be pati
 
 } // namespace
 
-EventPublisher::EventPublisher(const Config &config) : config_(config)
+EventPublisher::EventPublisher(const Config &config) : config_(config), streamKey_(config.redisPrefix + "events")
 {
     thread_ = std::thread([this] { run(); });
 }
@@ -91,7 +91,7 @@ std::size_t EventPublisher::send(const std::vector<Event> &batch)
 
     for (const Event &event : batch)
     {
-        const std::string fields[] = {"XADD",     streamKey,         "MAXLEN", "~",
+        const std::string fields[] = {"XADD",     streamKey_,        "MAXLEN", "~",
                                       maxLen,     "*",
                                       "rid",      event.requestId,
                                       "ts",       std::to_string(event.timestampMs),

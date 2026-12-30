@@ -122,9 +122,9 @@ RiskLimiter::Outcome RiskLimiter::evaluate(const std::string &client, bool isLog
     std::vector<std::string> args = {"EVALSHA",
                                      connection->scriptSha,
                                      "3",
-                                     "rg:tb:" + client,
-                                     "rg:risk:" + client,
-                                     "rg:tb:login:" + client,
+                                     config_.redisPrefix + "tb:" + client,
+                                     config_.redisPrefix + "risk:" + client,
+                                     config_.redisPrefix + "tb:login:" + client,
                                      config_.mode == Mode::Adaptive ? "1" : "0",
                                      isLogin ? "1" : "0"};
     args.insert(args.end(), limitArgs_.begin(), limitArgs_.end());

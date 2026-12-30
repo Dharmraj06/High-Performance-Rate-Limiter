@@ -83,13 +83,17 @@ cmake --build build-release -j8
 ctest --test-dir build-release -j8 --output-on-failure
 ctest --test-dir build-release -R token_bucket_test --output-on-failure     # by name pattern
 
-# Python tests, under a minute. They need Redis on 6390 and build-release/riskgate_gateway (or RISKGATE_BUILD_DIR).
-.venv/bin/pytest -n 4 --dist loadfile
+make demo                           # the whole system, ~3 min; ARGS=--quick for ~1 min
+make train                          # simulate, build features, train models/current and models/rules, ~1 min
+
+# Python tests, ~1.5 min. They need Redis on 6390 and build-release/riskgate_gateway (or RISKGATE_BUILD_DIR).
+.venv/bin/pytest -n 6 --dist loadfile
 .venv/bin/pytest tests_py/integration/test_proxy.py -k head
 
 # Gateway with demo shop and simulated clients, each in its own terminal
 .venv/bin/python -m uvicorn riskgate.demo_api.app:app --port 9000 --no-access-log --timeout-keep-alive 75
 TRUSTED_PROXIES=127.0.0.1 ./build-release/riskgate_gateway      # settings: gateway/src/config.cpp
+SCORER=ml .venv/bin/python -m riskgate.service                  # or rules; settings: riskgate/service/app.py
 .venv/bin/python -m riskgate.training.record --out .scratch/run/events.jsonl.gz     # Ctrl+C to finish
 .venv/bin/python -m riskgate.traffic.runner --split bootstrap --seed 1 --seconds 45 --out .scratch/run
 
@@ -126,11 +130,15 @@ Limits of `redisTokenBucketLimiter` that rule it out for the RiskGate request pa
 
 ### RiskGate
 
-**Implemented:** the C++ gateway (`gateway/`), demo API, traffic agents and event recorder (`riskgate/`). **Not implemented yet:** everything in the Python risk service below, so nothing sets tiers except tests.
+**Implemented:** everything in the diagram below, plus traffic agents, recorder, simulator, training and demo. **Not done yet:** the recorded dataset, tuning and evaluation (phase 5), so `models/` holds bootstrap models trained on simulated traffic. Make no accuracy claims from them.
 
 - `gatewayServer.cpp` is the request path: `beforeRouting` identifies and limits, `forward` proxies, `afterResponse` queues the event. httplib runs these on one thread, which is why a `thread_local` context links them.
 - `riskLimiter.cpp` borrows a Redis connection per call. `gateway/lua/risk_token_bucket.lua` is compiled into the binary, so rebuild after editing it.
 - The event fields are defined twice and must match: `eventPublisher.cpp` and `riskgate/events.py`.
+- `features.py` is the only feature code. After changing a definition, increase `FEATURE_VERSION` and run `make train`; models trained with other definitions are refused.
+- `service/engine.py` holds all state and is free of Redis, threads and clocks. `service/consumer.py` is the single thread that feeds it, ticks and writes tiers; the HTTP endpoints only read its last result.
+- `training/simulate.py` contains Python copies of the token bucket and of `describePath()`. Change them together with the C++ and Lua code.
+- Everything that runs a risk service in a test needs its own `REDIS_PREFIX` (fixture `prefix`), or it tightens the clients of other tests.
 - An agent (`riskgate/traffic/agents_*.py`) acts only through its `Session`. Using the clock or global `random` directly would break repeatability.
 - Outage tests use `RedisRelay` in `tests_py/integration/support.py`. Never stop Redis for a test.
 - Requests that httplib itself rejects (malformed, or a URI over 8 KB) get no event and no limit; they never reach the upstream.

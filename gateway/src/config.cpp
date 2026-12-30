@@ -178,6 +178,7 @@ Config loadConfig(const EnvLookup &env)
 
     read.text("REDIS_HOST", config.redisHost);
     read.integer("REDIS_PORT", 1, 65535, config.redisPort);
+    read.text("REDIS_PREFIX", config.redisPrefix);
     read.integer("REDIS_TIMEOUT_MS", 1, 60000, config.redisTimeoutMs);
     read.integer("REDIS_RETRY_MS", 1, 600000, config.redisRetryMs);
 
