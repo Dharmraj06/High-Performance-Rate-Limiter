@@ -1,0 +1,77 @@
+# Builds everything and runs all tests on every push to main.
+#
+# Cost: standard runners are free for public repositories. Never change runs-on to
+# a larger runner; those are charged.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpp:
+    # The repository must stay public; private ones pay for minutes.
+    if: ${{ !github.event.repository.private }}
+    name: C++ build and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and start Redis
+        run: |
+          sudo systemctl mask redis-server # only RiskGate's own instance on 6390 is used
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq redis-server
+          scripts/dev_up.sh
+      - name: Build everything, including the benchmarks
+        run: |
+          cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-release -j4
+      - name: Test
+        run: ctest --test-dir build-release -j4 --output-on-failure
+
+  python:
+    if: ${{ !github.event.repository.private }}
+    name: Python tests with the gateway
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Redis and Python packages
+        run: |
+          sudo systemctl mask redis-server
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq redis-server
+          scripts/setup.sh
+          scripts/dev_up.sh
+      - name: Build the gateway
+        run: |
+          cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DRL_BUILD_BENCHMARKS=OFF
+          cmake --build build-release -j4 --target riskgate_gateway load_test_upstream
+      - name: Test
+        run: .venv/bin/pytest -n 4 --dist loadfile
+
+  compose:
+    if: ${{ !github.event.repository.private }}
+    name: Docker Compose
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start, attack and break the system
+        run: scripts/compose_smoke.sh

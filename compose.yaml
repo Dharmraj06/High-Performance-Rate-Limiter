@@ -1,0 +1,117 @@
+# The complete system:
+#
+#   docker compose up --build --wait            # gateway: http://127.0.0.1:8088
+#   docker compose run --rm traffic             # two normal clients and two attackers, about 1 minute
+#   docker compose down
+#
+# Ports are published on this computer only. Redis is not published at all.
+name: riskgate
+
+x-hardening: &hardening
+  restart: on-failure
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  redis:
+    <<: *hardening
+    image: redis:7.2-alpine
+    # 6390 like everywhere in this project, so that no setting ever names 6379.
+    command: ["redis-server", "--port", "6390", "--save", "", "--appendonly", "no"]
+    user: redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "6390", "ping"]
+      interval: 5s
+      start_period: 10s
+      start_interval: 1s
+    networks:
+      internal:
+        ipv4_address: 172.30.90.2
+
+  demo-api:
+    <<: *hardening
+    build: &python
+      context: .
+      dockerfile: docker/python.Dockerfile
+    image: riskgate-python
+    # Longer than the gateway keeps connections, see CLAUDE.md on POST requests.
+    command: ["python", "-m", "uvicorn", "riskgate.demo_api.app:app", "--host", "0.0.0.0", "--port", "9000",
+              "--no-access-log", "--timeout-keep-alive", "75"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:9000/status', timeout=2)"]
+      interval: 5s
+      start_period: 20s
+      start_interval: 1s
+    networks:
+      internal:
+        ipv4_address: 172.30.90.3
+
+  gateway:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: docker/gateway.Dockerfile
+    image: riskgate-gateway
+    environment:
+      GATEWAY_HOST: 0.0.0.0
+      GATEWAY_MODE: ${GATEWAY_MODE:-adaptive}
+      # Addresses, not names: the name of a stopped container takes seconds to fail,
+      # and the gateway's timeouts do not cover name lookups.
+      UPSTREAM_HOST: 172.30.90.3
+      UPSTREAM_PORT: 9000
+      REDIS_HOST: 172.30.90.2
+      REDIS_PORT: 6390
+      # Only the traffic container may say which client a request comes from.
+      TRUSTED_PROXIES: 172.30.90.10
+    ports: ["127.0.0.1:8088:8088"]
+    depends_on:
+      redis: {condition: service_healthy}
+      demo-api: {condition: service_healthy}
+    networks: [internal]
+
+  risk-service:
+    <<: *hardening
+    image: riskgate-python
+    build: *python
+    environment:
+      RISK_HOST: 0.0.0.0
+      REDIS_HOST: redis
+      REDIS_PORT: 6390
+      SCORER: ${SCORER:-ml}
+    # It shows client addresses, so never publish it to other computers.
+    ports: ["127.0.0.1:9100:9100"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:9100/health/ready', timeout=2)"]
+      interval: 5s
+      start_period: 20s
+      start_interval: 1s
+    depends_on:
+      redis: {condition: service_healthy}
+    networks: [internal]
+
+  traffic:
+    <<: *hardening
+    restart: "no"
+    profiles: [demo]
+    image: riskgate-python
+    build: *python
+    command: ["python", "-m", "riskgate.evaluation.demo", "--running",
+              "--gateway", "http://gateway:8088", "--risk-service", "http://risk-service:9100"]
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6390
+    depends_on:
+      gateway: {condition: service_healthy}
+      risk-service: {condition: service_healthy}
+    networks:
+      internal:
+        ipv4_address: 172.30.90.10
+
+networks:
+  internal:
+    ipam:
+      config:
+        # Containers without a fixed address get one from the upper half.
+        - subnet: 172.30.90.0/24
+          ip_range: 172.30.90.128/25

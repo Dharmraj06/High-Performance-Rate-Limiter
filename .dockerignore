@@ -1,0 +1,14 @@
+# Only what the two images need. Everything else stays out of the build context,
+# above all .git, recordings, local builds and environments.
+*
+!CMakeLists.txt
+!benchmarks
+!external
+!gateway
+!include
+!src
+!tests
+!models
+!riskgate
+!requirements.lock
+**/__pycache__

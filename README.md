@@ -1,12 +1,75 @@
-# High-Performance C++ Rate Limiter
+# High-Performance C++ Rate Limiter and RiskGate
 
-> High-throughput multi-algorithm rate limiting engine in modern C++ with 64-shard in-memory concurrency and distributed Redis-backed rate limiting.
+> High-throughput multi-algorithm rate limiting engine in modern C++ with 64-shard in-memory concurrency and distributed Redis-backed rate limiting, extended by **RiskGate**: behaviour-based API abuse detection with adaptive rate limiting.
 
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-00599C?logo=cplusplus)](https://en.cppreference.com/w/cpp/23)
 [![CMake](https://img.shields.io/badge/CMake-3.20+-064F8C?logo=cmake)](https://cmake.org/)
 [![Redis](https://img.shields.io/badge/Redis-6.0+-DC382D?logo=redis&logoColor=white)](https://redis.io/)
 [![Google Benchmark](https://img.shields.io/badge/Google_Benchmark-v1.8.3-4285F4)](https://github.com/google/benchmark)
-[![Build](https://img.shields.io/badge/Build-Release-brightgreen)]()
+[![CI](https://github.com/Dharmraj06/High-Performance-Rate-Limiter/actions/workflows/ci.yml/badge.svg)](https://github.com/Dharmraj06/High-Performance-Rate-Limiter/actions/workflows/ci.yml)
+
+| Part | What it is | Start here |
+|---|---|---|
+| **RiskGate** | A gateway in front of an API that recognises abusive clients by their behaviour and slows down only them | [Below](#riskgate) |
+| **Rate limiter** | The library underneath: four in-memory algorithms and a Redis token bucket | [Project at a Glance](#project-at-a-glance) |
+
+---
+
+## RiskGate
+
+An ordinary rate limit does not notice an attacker who stays below it. RiskGate also looks at *how* a client behaves:
+
+- A **C++ gateway** limits every client and forwards its requests to your API.
+- A **Python service** scores each client's behaviour every two seconds, with a trained model or with rules, and tightens
+  the limit of suspicious clients in two steps. Nobody is banned.
+- **Requests never wait for it.** If the Python service or Redis fails, the ordinary limits stay in force.
+
+```mermaid
+flowchart LR
+  C[Clients] --> G["C++ gateway<br>limits and forwards"] --> A[Your API]
+  G <-->|limits, tiers| R[(Redis)]
+  G -.->|events| R
+  R -.->|events| P["Python risk service<br>features, model, tier policy"]
+  P -.->|tiers| R
+```
+
+### Try it
+
+With Docker (Compose 2.20 or newer). The first build takes several minutes:
+
+```bash
+docker compose up --build --wait       # shop, gateway, Redis and risk service; gateway on http://127.0.0.1:8088
+docker compose run --rm traffic        # two normal clients and two attackers, about 1 minute
+docker compose down
+```
+
+Without Docker, on Linux with GCC 13, CMake, Python 3.12 and Redis. It also shows what happens when parts fail:
+
+```bash
+scripts/setup.sh                       # Python packages into .venv, no sudo
+make demo                              # about 3 minutes; ARGS=--quick for about 1
+```
+
+### Results
+
+Measured with generated traffic, against pass marks published beforehand. Two of three were missed:
+
+| Question | Result |
+|---|---|
+| Does ML detect **unseen** kinds of abuse better than simple tuned rules? | **No:** 57.5% against 56.0% of abusive clients |
+| Does it reduce abuse at almost no cost to legitimate clients? | **No.** 80% less abuse got through than with conventional limits, but 0.66 percentage points more legitimate requests were refused; 0.5 were allowed. An app with many dead links pays almost all of it |
+| Is the added latency small? | **Yes:** about 0.02 ms on the median and at most 1.4 ms on p99, at half load on shared machines |
+
+### Documentation
+
+| | |
+|---|---|
+| [Demo guide](docs/riskgate/DEMO.md) | Presenting it step by step, and likely questions |
+| [Architecture](docs/riskgate/ARCHITECTURE.md) | Parts, path of a request, failures, reasons for the design |
+| [Evaluation results](docs/riskgate/RESULTS.md) and [plan](docs/riskgate/EVALUATION_PLAN.md) | Detection quality against conventional limits and rules |
+| [Performance and failures](docs/riskgate/PERFORMANCE.md) | Load tests and failure tests |
+| [Limitations](docs/riskgate/LIMITATIONS.md) | Read this before using it for anything real |
+| [Model card](docs/riskgate/MODEL_CARD.md), [data](data/README.md) | The model, its training data and how to repeat the training (`make train`) |
 
 ---
 
@@ -187,6 +250,8 @@ Fields: tokens, last_refill"]
 
 ## Benchmark Results
 
+> **Note:** These numbers were recorded on a development computer whose clock was later found to be unreliable. They have not been measured again, so treat them as approximate.
+
 ### Performance Snapshot (Release Build, -O3)
 
 | Algorithm | Backend | Total Operations | Throughput | Avg Latency |
@@ -245,7 +310,7 @@ ctest --test-dir build -j8 --output-on-failure
 # Run one test
 ctest --test-dir build -R token_bucket_test --output-on-failure
 
-# Python tests of the RiskGate gateway and traffic agents (once: scripts/setup.sh).
+# Python tests of RiskGate (once: scripts/setup.sh).
 # They use the gateway in build-release/; set RISKGATE_BUILD_DIR=build for this directory.
 RISKGATE_BUILD_DIR=build .venv/bin/pytest -n 4 --dist loadfile
 
@@ -286,22 +351,14 @@ for i in {1..12}; do curl -s -i http://127.0.0.1:8080/limited | grep -E "HTTP|X-
 </details>
 
 <details>
-<summary><b>5. Running RiskGate (in development)</b></summary>
-
-A reverse proxy limits each client address and records every request in a Redis stream. A background service scores the behaviour of clients every two seconds and tightens the limits of suspicious ones, first to `THROTTLE` and then to `RESTRICT`. Requests never wait for it.
-
-In a controlled test with generated traffic, the ML scorer let 80% less abuse through than conventional limits and 27% less than a simple set of tuned rules. It was not better than rules at detecting unseen kinds of abuse, and it wrongly slowed down a legitimate app with many dead links. Compared with conventional limits it adds about 0.02 ms to the median request and at most 1.4 ms to p99 at half load, measured on shared machines. See [results](docs/riskgate/RESULTS.md), [performance and failures](docs/riskgate/PERFORMANCE.md) and [model card](docs/riskgate/MODEL_CARD.md).
+<summary><b>5. Running the parts of RiskGate yourself</b></summary>
 
 ```bash
 scripts/setup.sh && scripts/dev_up.sh
 
-# The whole story in about 3 minutes, on ports of its own: attackers are tightened, others are not,
-# and the gateway keeps working when the risk service or Redis fails. Builds into build-release/ first.
-make demo
-
-# Or run the parts yourself. Demo shop on port 9000, gateway on port 8088, risk service on port 9100. Run each in its own terminal.
+# Demo shop on port 9000, gateway on port 8088, risk service on port 9100. Run each in its own terminal.
 .venv/bin/python -m uvicorn riskgate.demo_api.app:app --port 9000 --no-access-log --timeout-keep-alive 75
-TRUSTED_PROXIES=127.0.0.1 ./build/riskgate_gateway
+TRUSTED_PROXIES=127.0.0.1 ./build/riskgate_gateway      # after the build in section 1
 .venv/bin/python -m riskgate.service       # SCORER=rules for rules instead of the model
 
 curl -i http://127.0.0.1:8088/products/1
@@ -312,7 +369,7 @@ curl -i http://127.0.0.1:8088/products/1
 curl -s http://127.0.0.1:9100/clients       # riskiest clients, with reasons
 curl -s http://127.0.0.1:8088/__gateway/metrics
 ```
-Settings are environment variables, listed in `gateway/src/config.cpp` and `riskgate/service/app.py`. `make train` trains the models again from the recordings described in [data/README.md](data/README.md).
+Settings are environment variables, listed in `gateway/src/config.cpp` and `riskgate/service/app.py`.
 </details>
 
 ---
@@ -351,16 +408,21 @@ rate-limiter/
 │   └── redisTokenBucketLimiterTest.cpp
 ├── benchmarks/                         # Benchmark implementations
 │   ├── rate_limiter_benchmark.cpp      # Google Benchmark suite
-│   └── final_benchmark.cpp             # Standalone std::chrono benchmark suite
+│   ├── final_benchmark.cpp             # Standalone std::chrono benchmark suite
+│   └── loadTestUpstream.cpp            # Minimal API for the HTTP load test
 ├── benchmark_results/                  # Recorded benchmark outputs
 │   ├── baseline.json                   # Baseline benchmark data
 │   └── final.json                      # Final 64-shard results
 ├── gateway/                            # RiskGate C++ gateway: include, src, lua, tests
 ├── riskgate/                           # RiskGate Python package: features, risk service, training, demo
 ├── models/                             # Trained models and rules, with metadata
+├── data/                               # Manifests of the recordings; the recordings are not in Git
+├── results/                            # Measured results behind the documents
 ├── tests_py/                           # Python unit and integration tests
-├── scripts/                            # Setup, local Redis and clock check
-└── docs/riskgate/                      # RiskGate roadmap (in development)
+├── compose.yaml, docker/               # The whole system in containers
+├── scripts/                            # Setup, local Redis, clock check, Compose check
+├── website/                            # Benchmark website, independent of the C++ code
+└── docs/riskgate/                      # RiskGate documentation
 ```
 
 ---
