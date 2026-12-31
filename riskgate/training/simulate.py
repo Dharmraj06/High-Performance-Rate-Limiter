@@ -24,7 +24,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from urllib.parse import unquote
 
-from riskgate.config import BASE_RATE
+from riskgate.config import BASE_CAPACITY, BASE_RATE, LOGIN_CAPACITY, LOGIN_RATE
 from riskgate.events import EVENT_FIELDS
 from riskgate.traffic.manifest import Episode, build_manifest
 from riskgate.traffic.runner import run_episode
@@ -33,9 +33,8 @@ from riskgate.traffic.session import Reply
 START_MS = 1_800_000_000_000  # arbitrary; no feature depends on the date
 LATENCY_SECONDS = 0.003
 
-# Defaults of gateway/include/config.h
-BASE_LIMIT = (float(os.environ.get("BASE_CAPACITY", "20")), BASE_RATE)
-LOGIN_LIMIT = (float(os.environ.get("LOGIN_CAPACITY", "10")), float(os.environ.get("LOGIN_RATE", "0.2")))
+BASE_LIMIT = (BASE_CAPACITY, BASE_RATE)
+LOGIN_LIMIT = (LOGIN_CAPACITY, LOGIN_RATE)
 
 
 class VirtualClockLoop(asyncio.SelectorEventLoop):

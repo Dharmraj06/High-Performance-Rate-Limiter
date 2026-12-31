@@ -32,14 +32,11 @@ from pathlib import Path
 import aiohttp
 
 from riskgate.config import connect_redis
+from riskgate.evaluation.experiment import SERVICE, SHOP
 from riskgate.evaluation.processes import GATEWAY, REDIS_PORT, ROOT, RedisRelay, free_port, running
 from riskgate.traffic.manifest import Episode
 from riskgate.traffic.runner import IDLE_SECONDS, Recorder, run_episode
 from riskgate.traffic.session import Reply, Request
-
-SERVICE = [sys.executable, "-m", "riskgate.service"]
-SHOP = [sys.executable, "-m", "uvicorn", "riskgate.demo_api.app:app", "--no-access-log", "--log-level", "warning",
-        "--timeout-keep-alive", "75", "--port"]
 
 # Seeds with a steady speed below the conventional limit of 5 requests/s.
 CLIENTS = {

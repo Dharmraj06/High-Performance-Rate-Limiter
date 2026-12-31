@@ -4,9 +4,13 @@ import os
 
 import redis
 
-# Conventional per-client refill rate in requests per second. The gateway reads
-# the same variable with the same default; attack speeds are relative to it.
+# Conventional limits per client: tokens, and tokens per second. The gateway reads
+# the same variables; the defaults must equal those in gateway/include/config.h.
+# Attack speeds are relative to BASE_RATE.
+BASE_CAPACITY = float(os.environ.get("BASE_CAPACITY", "20"))
 BASE_RATE = float(os.environ.get("BASE_RATE", "5"))
+LOGIN_CAPACITY = float(os.environ.get("LOGIN_CAPACITY", "10"))
+LOGIN_RATE = float(os.environ.get("LOGIN_RATE", "0.2"))
 
 
 # Of all keys; the gateway reads the same variable.
