@@ -111,4 +111,8 @@ Do not run load tests in parallel with anything, or heavy builds during E3 and E
   include early windows, and thresholds need many validation clients. With 36 of them, 7 of 20 partner clients were
   wrongly throttled in a live run.
 - **`REDIS_PREFIX`** (default `rg:`) separates the keys of tests and demos from a running system.
+- **Timed work on GitHub runners (proposed):** the clock check still fails here after a WSL update, so E2, E3 and E6
+  may run on standard GitHub-hosted runners, which are free for public repositories. `.github/workflows/timed-pilot.yml`
+  first measures whether their clocks pass and how many parallel clients they can handle. Never use larger runners;
+  those are charged. Load tests on a shared runner must be labelled as such.
 - **Pushes:** each push to `main` deploys the website on Vercel, so commits are pushed in batches.
