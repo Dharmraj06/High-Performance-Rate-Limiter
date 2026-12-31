@@ -1,0 +1,311 @@
+{
+ "run": "https://github.com/Dharmraj06/High-Performance-Rate-Limiter/actions/runs/52969250951",
+ "recordings": [
+  {
+   "name": "closed_loop-21-conventional-0",
+   "split": "closed_loop",
+   "seed": 21,
+   "shard": "0/1",
+   "system": "conventional",
+   "clients": 300,
+   "requests": 176104,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.61,
+    "p95": 0.91,
+    "p99": 1.13
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.53,
+    "p99": 1.71
+   },
+   "sha256": {
+    "events.jsonl.gz": "941361245cff7305861074463392d1431d4602497edef5dcdfd854ad2eb87fab",
+    "labels.jsonl.gz": "69dc912fb79950574e3523f24081803ea90f7cbc50fd039d39dac9df74aaf49b",
+    "manifest.json": "d126f63d87dcd2e7c47298687fef5e37d5bd7bec28300ddc0be9434404a2ec63"
+   }
+  },
+  {
+   "name": "closed_loop-21-rules-0",
+   "split": "closed_loop",
+   "seed": 21,
+   "shard": "0/1",
+   "system": "rules",
+   "clients": 300,
+   "requests": 168902,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.6,
+    "p95": 1.02,
+    "p99": 1.27
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.55,
+    "p99": 1.74
+   },
+   "sha256": {
+    "events.jsonl.gz": "dc0cf6ca5585d83b0050cb5698c82525e871bcb02ae4cb978c4f77e262ec7bbe",
+    "labels.jsonl.gz": "49dedb1fb5b803f5bbf87dbdd9e19019d6d67c6b656b7a8cddff38d77aba880b",
+    "manifest.json": "d126f63d87dcd2e7c47298687fef5e37d5bd7bec28300ddc0be9434404a2ec63"
+   }
+  },
+  {
+   "name": "closed_loop-21-ml-0",
+   "split": "closed_loop",
+   "seed": 21,
+   "shard": "0/1",
+   "system": "ml",
+   "clients": 300,
+   "requests": 168524,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.38,
+    "p95": 0.68,
+    "p99": 0.96
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.54,
+    "p99": 1.74
+   },
+   "sha256": {
+    "events.jsonl.gz": "8f058d55acf8fba03ca13ef154bf8ff2d91872e19a53f8381d5b0a943863c729",
+    "labels.jsonl.gz": "cd53e70926c36035f74a5c2d79eecc12db5efc7b6bac8c81431672475aa3779c",
+    "manifest.json": "d126f63d87dcd2e7c47298687fef5e37d5bd7bec28300ddc0be9434404a2ec63"
+   }
+  },
+  {
+   "name": "closed_loop-22-conventional-0",
+   "split": "closed_loop",
+   "seed": 22,
+   "shard": "0/1",
+   "system": "conventional",
+   "clients": 300,
+   "requests": 201049,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.61,
+    "p95": 1.06,
+    "p99": 1.31
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.53,
+    "p99": 1.62
+   },
+   "sha256": {
+    "events.jsonl.gz": "bfc8ad0da4f312d44b1e45470d7cf54330b2eb4d75c55b3ab879265197fd077a",
+    "labels.jsonl.gz": "08039a04048765057f514cbd6260aedb2643320bab02047fb961b1456b9f237c",
+    "manifest.json": "09701380c9397b9259a671b4cdb48bfd0eba206dc3213aafa23f528427ae0fe2"
+   }
+  },
+  {
+   "name": "closed_loop-22-rules-0",
+   "split": "closed_loop",
+   "seed": 22,
+   "shard": "0/1",
+   "system": "rules",
+   "clients": 300,
+   "requests": 193810,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.57,
+    "p95": 1.3,
+    "p99": 1.62
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.56,
+    "p99": 1.71
+   },
+   "sha256": {
+    "events.jsonl.gz": "3ffaa4b5ea5d9d3930c87337e1ec8b0f06d6cbe52e5104f8a8a163b9fa3ec490",
+    "labels.jsonl.gz": "8a6b1a1d4748ea62ff9d2c8847d4ac50076ed08f1c18da2def31a3a61f9ab8e4",
+    "manifest.json": "09701380c9397b9259a671b4cdb48bfd0eba206dc3213aafa23f528427ae0fe2"
+   }
+  },
+  {
+   "name": "closed_loop-22-ml-0",
+   "split": "closed_loop",
+   "seed": 22,
+   "shard": "0/1",
+   "system": "ml",
+   "clients": 300,
+   "requests": 193542,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.55,
+    "p95": 1.14,
+    "p99": 1.43
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.55,
+    "p99": 1.71
+   },
+   "sha256": {
+    "events.jsonl.gz": "cac3f113215d434bb05de6b5fb6ec2f9bab8c8e9d811c08830d57c6f3cebae19",
+    "labels.jsonl.gz": "0ad180f309be2a332452fdcb0617d6703c61e15f38959908a9130ca3728b1fa5",
+    "manifest.json": "09701380c9397b9259a671b4cdb48bfd0eba206dc3213aafa23f528427ae0fe2"
+   }
+  },
+  {
+   "name": "closed_loop-23-conventional-0",
+   "split": "closed_loop",
+   "seed": 23,
+   "shard": "0/1",
+   "system": "conventional",
+   "clients": 300,
+   "requests": 188103,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.63,
+    "p95": 1.0,
+    "p99": 1.27
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.53,
+    "p99": 1.64
+   },
+   "sha256": {
+    "events.jsonl.gz": "be6d9246f42952a7a771517d1234ba36ff1021918f6d99b41e1034ca4a5235b7",
+    "labels.jsonl.gz": "e8660b16b315f7cb6c39ffd1e34b364d448af80602809c33e50aa620f5694164",
+    "manifest.json": "c961bbb4fb771fda7142991f6b9ca3cf5d9bf190e47c5f6a1470c672a5e31904"
+   }
+  },
+  {
+   "name": "closed_loop-23-rules-0",
+   "split": "closed_loop",
+   "seed": 23,
+   "shard": "0/1",
+   "system": "rules",
+   "clients": 300,
+   "requests": 179524,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.55,
+    "p95": 0.88,
+    "p99": 1.11
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.54,
+    "p99": 1.69
+   },
+   "sha256": {
+    "events.jsonl.gz": "e09275a80fd8759aac1936b375da4514011bfa6470524b23d7f436161c78e65e",
+    "labels.jsonl.gz": "9ce36635b46b46440e88d319b460f421ff559edc239e5c7c6ddb9b7bae59642a",
+    "manifest.json": "c961bbb4fb771fda7142991f6b9ca3cf5d9bf190e47c5f6a1470c672a5e31904"
+   }
+  },
+  {
+   "name": "closed_loop-23-ml-0",
+   "split": "closed_loop",
+   "seed": 23,
+   "shard": "0/1",
+   "system": "ml",
+   "clients": 300,
+   "requests": 177695,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.51,
+    "p95": 1.05,
+    "p99": 1.34
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.54,
+    "p99": 1.73
+   },
+   "sha256": {
+    "events.jsonl.gz": "069e6064a70b56a2105b822fb07ecc50c076193989859355ad9da368bd316229",
+    "labels.jsonl.gz": "670bd405fcfa106c95bc09400675e1cd7ff1cae9f8f86c9fc4d51ae199a065e6",
+    "manifest.json": "c961bbb4fb771fda7142991f6b9ca3cf5d9bf190e47c5f6a1470c672a5e31904"
+   }
+  }
+ ]
+}

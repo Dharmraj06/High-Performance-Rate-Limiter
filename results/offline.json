@@ -1,0 +1,530 @@
+{
+ "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+ "test_a": {
+  "episodes": {
+   "legitimate": 600,
+   "abusive": 200,
+   "never_scored": 0
+  },
+  "shipped": "logistic",
+  "results": {
+   "rules": {
+    "recall": {
+     "value": 0.92,
+     "interval": [
+      0.88,
+      0.955
+     ]
+    },
+    "false_positive_rate": {
+     "value": 0.008333333333333333,
+     "interval": [
+      0.0016666666666666668,
+      0.016666666666666666
+     ]
+    },
+    "precision": 0.9735449735449735,
+    "f1": 0.9460154241645244,
+    "average_precision": 0.9695052730435927,
+    "precision_if_abusive_share_is": {
+     "0.01": 0.5272206303724928,
+     "0.001": 0.09951325040562467
+    },
+    "by_agent": {
+     "A1": {
+      "episodes": 40,
+      "throttled": 39,
+      "restricted": 38,
+      "median_seconds_to_throttle": 52.0
+     },
+     "A2": {
+      "episodes": 40,
+      "throttled": 40,
+      "restricted": 40,
+      "median_seconds_to_throttle": 9.0
+     },
+     "A3": {
+      "episodes": 40,
+      "throttled": 33,
+      "restricted": 24,
+      "median_seconds_to_throttle": 46.0
+     },
+     "A4": {
+      "episodes": 40,
+      "throttled": 38,
+      "restricted": 35,
+      "median_seconds_to_throttle": 8.0
+     },
+     "A5": {
+      "episodes": 40,
+      "throttled": 34,
+      "restricted": 20,
+      "median_seconds_to_throttle": 2.0
+     },
+     "N1": {
+      "episodes": 100,
+      "throttled": 1,
+      "restricted": 0,
+      "median_seconds_to_throttle": 54.0
+     },
+     "N2": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "N3": {
+      "episodes": 100,
+      "throttled": 3,
+      "restricted": 0,
+      "median_seconds_to_throttle": 80.0
+     },
+     "N4": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "N5": {
+      "episodes": 100,
+      "throttled": 1,
+      "restricted": 0,
+      "median_seconds_to_throttle": 10.0
+     },
+     "N6": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     }
+    }
+   },
+   "logistic": {
+    "recall": {
+     "value": 0.985,
+     "interval": [
+      0.965,
+      1.0
+     ]
+    },
+    "false_positive_rate": {
+     "value": 0.021666666666666667,
+     "interval": [
+      0.01,
+      0.03333333333333333
+     ]
+    },
+    "precision": 0.9380952380952381,
+    "f1": 0.9609756097560974,
+    "average_precision": 0.992,
+    "precision_if_abusive_share_is": {
+     "0.01": 0.3146964856230032,
+     "0.001": 0.04352629253203712
+    },
+    "by_agent": {
+     "A1": {
+      "episodes": 40,
+      "throttled": 39,
+      "restricted": 38,
+      "median_seconds_to_throttle": 52.0
+     },
+     "A2": {
+      "episodes": 40,
+      "throttled": 40,
+      "restricted": 40,
+      "median_seconds_to_throttle": 9.0
+     },
+     "A3": {
+      "episodes": 40,
+      "throttled": 39,
+      "restricted": 36,
+      "median_seconds_to_throttle": 8.0
+     },
+     "A4": {
+      "episodes": 40,
+      "throttled": 39,
+      "restricted": 38,
+      "median_seconds_to_throttle": 6.0
+     },
+     "A5": {
+      "episodes": 40,
+      "throttled": 40,
+      "restricted": 40,
+      "median_seconds_to_throttle": 2.0
+     },
+     "N1": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "N2": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "N3": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "N4": {
+      "episodes": 100,
+      "throttled": 13,
+      "restricted": 0,
+      "median_seconds_to_throttle": 8.0
+     },
+     "N5": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "N6": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     }
+    }
+   },
+   "xgboost": {
+    "recall": {
+     "value": 0.99,
+     "interval": [
+      0.975,
+      1.0
+     ]
+    },
+    "false_positive_rate": {
+     "value": 0.06,
+     "interval": [
+      0.041666666666666664,
+      0.08
+     ]
+    },
+    "precision": 0.8461538461538461,
+    "f1": 0.912442396313364,
+    "average_precision": 0.9924999999999999,
+    "precision_if_abusive_share_is": {
+     "0.01": 0.14285714285714288,
+     "0.001": 0.016248153618906944
+    },
+    "by_agent": {
+     "A1": {
+      "episodes": 40,
+      "throttled": 39,
+      "restricted": 38,
+      "median_seconds_to_throttle": 52.0
+     },
+     "A2": {
+      "episodes": 40,
+      "throttled": 40,
+      "restricted": 40,
+      "median_seconds_to_throttle": 9.0
+     },
+     "A3": {
+      "episodes": 40,
+      "throttled": 39,
+      "restricted": 36,
+      "median_seconds_to_throttle": 8.0
+     },
+     "A4": {
+      "episodes": 40,
+      "throttled": 40,
+      "restricted": 39,
+      "median_seconds_to_throttle": 6.0
+     },
+     "A5": {
+      "episodes": 40,
+      "throttled": 40,
+      "restricted": 40,
+      "median_seconds_to_throttle": 2.0
+     },
+     "N1": {
+      "episodes": 100,
+      "throttled": 2,
+      "restricted": 0,
+      "median_seconds_to_throttle": 75.0
+     },
+     "N2": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "N3": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "N4": {
+      "episodes": 100,
+      "throttled": 34,
+      "restricted": 17,
+      "median_seconds_to_throttle": 4.0
+     },
+     "N5": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "N6": {
+      "episodes": 100,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     }
+    }
+   }
+  },
+  "shipped_minus_rules": {
+   "recall": {
+    "value": 0.06499999999999995,
+    "interval": [
+     0.03500000000000003,
+     0.09999999999999998
+    ]
+   },
+   "false_positive_rate": {
+    "value": 0.013333333333333334,
+    "interval": [
+     0.0,
+     0.026666666666666672
+    ]
+   }
+  }
+ },
+ "test_b": {
+  "episodes": {
+   "legitimate": 400,
+   "abusive": 200,
+   "never_scored": 0
+  },
+  "shipped": "logistic",
+  "results": {
+   "rules": {
+    "recall": {
+     "value": 0.56,
+     "interval": [
+      0.49,
+      0.63
+     ]
+    },
+    "false_positive_rate": {
+     "value": 0.335,
+     "interval": [
+      0.29,
+      0.3825
+     ]
+    },
+    "precision": 0.45528455284552843,
+    "f1": 0.5022421524663676,
+    "average_precision": 0.3827739092890921,
+    "precision_if_abusive_share_is": {
+     "0.01": 0.016604892512972574,
+     "0.001": 0.001670519800134238
+    },
+    "by_agent": {
+     "B1": {
+      "episodes": 50,
+      "throttled": 50,
+      "restricted": 50,
+      "median_seconds_to_throttle": 43.0
+     },
+     "B2": {
+      "episodes": 50,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "B3": {
+      "episodes": 50,
+      "throttled": 45,
+      "restricted": 32,
+      "median_seconds_to_throttle": 28.0
+     },
+     "B4": {
+      "episodes": 50,
+      "throttled": 17,
+      "restricted": 8,
+      "median_seconds_to_throttle": 38.0
+     },
+     "N7": {
+      "episodes": 134,
+      "throttled": 1,
+      "restricted": 0,
+      "median_seconds_to_throttle": 8.0
+     },
+     "N8": {
+      "episodes": 133,
+      "throttled": 133,
+      "restricted": 133,
+      "median_seconds_to_throttle": 26.0
+     },
+     "N9": {
+      "episodes": 133,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     }
+    }
+   },
+   "logistic": {
+    "recall": {
+     "value": 0.575,
+     "interval": [
+      0.505,
+      0.645
+     ]
+    },
+    "false_positive_rate": {
+     "value": 0.3325,
+     "interval": [
+      0.2875,
+      0.38
+     ]
+    },
+    "precision": 0.4637096774193548,
+    "f1": 0.5133928571428571,
+    "average_precision": 0.3055780329376802,
+    "precision_if_abusive_share_is": {
+     "0.01": 0.017168022691647383,
+     "0.001": 0.0017280629916527044
+    },
+    "by_agent": {
+     "B1": {
+      "episodes": 50,
+      "throttled": 50,
+      "restricted": 50,
+      "median_seconds_to_throttle": 43.0
+     },
+     "B2": {
+      "episodes": 50,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "B3": {
+      "episodes": 50,
+      "throttled": 50,
+      "restricted": 50,
+      "median_seconds_to_throttle": 6.0
+     },
+     "B4": {
+      "episodes": 50,
+      "throttled": 15,
+      "restricted": 14,
+      "median_seconds_to_throttle": 226.0
+     },
+     "N7": {
+      "episodes": 134,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     },
+     "N8": {
+      "episodes": 133,
+      "throttled": 133,
+      "restricted": 133,
+      "median_seconds_to_throttle": 26.0
+     },
+     "N9": {
+      "episodes": 133,
+      "throttled": 0,
+      "restricted": 0,
+      "median_seconds_to_throttle": null
+     }
+    }
+   },
+   "xgboost": {
+    "recall": {
+     "value": 0.6,
+     "interval": [
+      0.53,
+      0.665
+     ]
+    },
+    "false_positive_rate": {
+     "value": 0.575,
+     "interval": [
+      0.5275,
+      0.6225
+     ]
+    },
+    "precision": 0.3428571428571428,
+    "f1": 0.4363636363636363,
+    "average_precision": 0.6886562389129854,
+    "precision_if_abusive_share_is": {
+     "0.01": 0.010430247718383313,
+     "0.001": 0.0010434328942219902
+    },
+    "by_agent": {
+     "B1": {
+      "episodes": 50,
+      "throttled": 50,
+      "restricted": 50,
+      "median_seconds_to_throttle": 43.0
+     },
+     "B2": {
+      "episodes": 50,
+      "throttled": 8,
+      "restricted": 1,
+      "median_seconds_to_throttle": 4.0
+     },
+     "B3": {
+      "episodes": 50,
+      "throttled": 50,
+      "restricted": 50,
+      "median_seconds_to_throttle": 6.0
+     },
+     "B4": {
+      "episodes": 50,
+      "throttled": 12,
+      "restricted": 7,
+      "median_seconds_to_throttle": 164.0
+     },
+     "N7": {
+      "episodes": 134,
+      "throttled": 12,
+      "restricted": 0,
+      "median_seconds_to_throttle": 85.0
+     },
+     "N8": {
+      "episodes": 133,
+      "throttled": 100,
+      "restricted": 58,
+      "median_seconds_to_throttle": 30.0
+     },
+     "N9": {
+      "episodes": 133,
+      "throttled": 118,
+      "restricted": 11,
+      "median_seconds_to_throttle": 30.0
+     }
+    }
+   }
+  },
+  "shipped_minus_rules": {
+   "recall": {
+    "value": 0.014999999999999902,
+    "interval": [
+     -0.03500000000000003,
+     0.06499999999999995
+    ]
+   },
+   "false_positive_rate": {
+    "value": -0.0025000000000000022,
+    "interval": [
+     -0.007500000000000007,
+     0.0
+    ]
+   }
+  }
+ },
+ "h1_supported": false
+}

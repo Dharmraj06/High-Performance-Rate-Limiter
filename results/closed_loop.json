@@ -1,0 +1,578 @@
+{
+ "git_commits": [
+  "a87dfeac5d2224d5fd0223f23b216b841925aa61"
+ ],
+ "seeds": [
+  21,
+  22,
+  23
+ ],
+ "systems": {
+  "conventional": {
+   "abusive_requests_sent": 339521,
+   "abusive_requests_admitted": 176534,
+   "legitimate_refused_share": 0.0017437105081028609,
+   "abusive_clients_never_tightened": 1.0,
+   "median_seconds_to_tighten": null,
+   "legitimate_clients_tightened": 0.0,
+   "median_seconds_tightened_wrongly": null,
+   "by_agent": {
+    "A1": {
+     "clients": 36,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 16958,
+     "abusive_admitted": 1396,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A2": {
+     "clients": 33,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 27279,
+     "abusive_admitted": 24210,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A3": {
+     "clients": 33,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 49329,
+     "abusive_admitted": 25643,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A4": {
+     "clients": 33,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 29696,
+     "abusive_admitted": 22183,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A5": {
+     "clients": 33,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 168700,
+     "abusive_admitted": 60027,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B1": {
+     "clients": 33,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 2445,
+     "abusive_admitted": 1255,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B2": {
+     "clients": 33,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 17100,
+     "abusive_admitted": 17100,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B3": {
+     "clients": 33,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 24329,
+     "abusive_admitted": 21764,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B4": {
+     "clients": 33,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 3685,
+     "abusive_admitted": 2956,
+     "normal_refused": 8,
+     "normal_sent": 3221
+    },
+    "N1": {
+     "clients": 69,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 4610
+    },
+    "N2": {
+     "clients": 69,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 6367
+    },
+    "N3": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 5,
+     "normal_sent": 5341
+    },
+    "N4": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 76,
+     "normal_sent": 64127
+    },
+    "N5": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 38701
+    },
+    "N6": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 14209
+    },
+    "N7": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 307,
+     "normal_sent": 74240
+    },
+    "N8": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 5051
+    },
+    "N9": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 9868
+    }
+   }
+  },
+  "rules": {
+   "abusive_requests_sent": 316404,
+   "abusive_requests_admitted": 49237,
+   "legitimate_refused_share": 0.008737174995058668,
+   "abusive_clients_never_tightened": 0.21666666666666667,
+   "median_seconds_to_tighten": 70.40499997138977,
+   "legitimate_clients_tightened": 0.12166666666666667,
+   "median_seconds_tightened_wrongly": 242.1010000705719,
+   "by_agent": {
+    "A1": {
+     "clients": 36,
+     "tightened": 36,
+     "median_seconds_to_tighten": 161.03349995613098,
+     "abusive_sent": 16946,
+     "abusive_admitted": 1395,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A2": {
+     "clients": 33,
+     "tightened": 33,
+     "median_seconds_to_tighten": 36.29299998283386,
+     "abusive_sent": 19069,
+     "abusive_admitted": 2572,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A3": {
+     "clients": 33,
+     "tightened": 29,
+     "median_seconds_to_tighten": 46.98199987411499,
+     "abusive_sent": 42081,
+     "abusive_admitted": 3798,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A4": {
+     "clients": 33,
+     "tightened": 33,
+     "median_seconds_to_tighten": 36.03699994087219,
+     "abusive_sent": 24652,
+     "abusive_admitted": 3133,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A5": {
+     "clients": 33,
+     "tightened": 33,
+     "median_seconds_to_tighten": 6.9679999351501465,
+     "abusive_sent": 168803,
+     "abusive_admitted": 9532,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B1": {
+     "clients": 33,
+     "tightened": 32,
+     "median_seconds_to_tighten": 216.12950003147125,
+     "abusive_sent": 2455,
+     "abusive_admitted": 1256,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B2": {
+     "clients": 33,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 17096,
+     "abusive_admitted": 17096,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B3": {
+     "clients": 33,
+     "tightened": 26,
+     "median_seconds_to_tighten": 78.08299994468689,
+     "abusive_sent": 21629,
+     "abusive_admitted": 7526,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B4": {
+     "clients": 33,
+     "tightened": 13,
+     "median_seconds_to_tighten": 71.41000008583069,
+     "abusive_sent": 3673,
+     "abusive_admitted": 2929,
+     "normal_refused": 96,
+     "normal_sent": 3220
+    },
+    "N1": {
+     "clients": 69,
+     "tightened": 3,
+     "median_seconds_to_tighten": 209.77499985694885,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 4610
+    },
+    "N2": {
+     "clients": 69,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 6367
+    },
+    "N3": {
+     "clients": 66,
+     "tightened": 1,
+     "median_seconds_to_tighten": 203.82000017166138,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 5,
+     "normal_sent": 5341
+    },
+    "N4": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 76,
+     "normal_sent": 64112
+    },
+    "N5": {
+     "clients": 66,
+     "tightened": 1,
+     "median_seconds_to_tighten": 22.78600001335144,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 13,
+     "normal_sent": 38686
+    },
+    "N6": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 14208
+    },
+    "N7": {
+     "clients": 66,
+     "tightened": 2,
+     "median_seconds_to_tighten": 44.40950012207031,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 361,
+     "normal_sent": 74274
+    },
+    "N8": {
+     "clients": 66,
+     "tightened": 66,
+     "median_seconds_to_tighten": 124.7114999294281,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 1490,
+     "normal_sent": 5147
+    },
+    "N9": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 9867
+    }
+   }
+  },
+  "ml": {
+   "abusive_requests_sent": 314294,
+   "abusive_requests_admitted": 35872,
+   "legitimate_refused_share": 0.008322055920978684,
+   "abusive_clients_never_tightened": 0.18333333333333332,
+   "median_seconds_to_tighten": 56.41199994087219,
+   "legitimate_clients_tightened": 0.11166666666666666,
+   "median_seconds_tightened_wrongly": 247.4579999446869,
+   "by_agent": {
+    "A1": {
+     "clients": 36,
+     "tightened": 36,
+     "median_seconds_to_tighten": 161.02800011634827,
+     "abusive_sent": 16951,
+     "abusive_admitted": 1395,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A2": {
+     "clients": 33,
+     "tightened": 33,
+     "median_seconds_to_tighten": 36.28600001335144,
+     "abusive_sent": 19078,
+     "abusive_admitted": 2572,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A3": {
+     "clients": 33,
+     "tightened": 33,
+     "median_seconds_to_tighten": 31.983999967575073,
+     "abusive_sent": 41738,
+     "abusive_admitted": 2580,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A4": {
+     "clients": 33,
+     "tightened": 33,
+     "median_seconds_to_tighten": 35.28699994087219,
+     "abusive_sent": 24616,
+     "abusive_admitted": 2798,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "A5": {
+     "clients": 33,
+     "tightened": 33,
+     "median_seconds_to_tighten": 6.240000009536743,
+     "abusive_sent": 168909,
+     "abusive_admitted": 3286,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B1": {
+     "clients": 33,
+     "tightened": 32,
+     "median_seconds_to_tighten": 216.1250001192093,
+     "abusive_sent": 2455,
+     "abusive_admitted": 1256,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B2": {
+     "clients": 33,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 17101,
+     "abusive_admitted": 17101,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B3": {
+     "clients": 33,
+     "tightened": 33,
+     "median_seconds_to_tighten": 33.805999994277954,
+     "abusive_sent": 20029,
+     "abusive_admitted": 2636,
+     "normal_refused": 0,
+     "normal_sent": 0
+    },
+    "B4": {
+     "clients": 33,
+     "tightened": 12,
+     "median_seconds_to_tighten": 92.77649998664856,
+     "abusive_sent": 3417,
+     "abusive_admitted": 2248,
+     "normal_refused": 278,
+     "normal_sent": 3046
+    },
+    "N1": {
+     "clients": 69,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 4610
+    },
+    "N2": {
+     "clients": 69,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 6368
+    },
+    "N3": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 5,
+     "normal_sent": 5341
+    },
+    "N4": {
+     "clients": 66,
+     "tightened": 1,
+     "median_seconds_to_tighten": 14.564000129699707,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 95,
+     "normal_sent": 63973
+    },
+    "N5": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 38702
+    },
+    "N6": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 14210
+    },
+    "N7": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 270,
+     "normal_sent": 74204
+    },
+    "N8": {
+     "clients": 66,
+     "tightened": 66,
+     "median_seconds_to_tighten": 124.78999996185303,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 1481,
+     "normal_sent": 5146
+    },
+    "N9": {
+     "clients": 66,
+     "tightened": 0,
+     "median_seconds_to_tighten": null,
+     "abusive_sent": 0,
+     "abusive_admitted": 0,
+     "normal_refused": 0,
+     "normal_sent": 9867
+    }
+   }
+  }
+ },
+ "ml_against": {
+  "conventional": {
+   "reduction_of_admitted_abuse": {
+    "value": 0.7967983504594016,
+    "interval": [
+     0.7503237920295786,
+     0.8366521400378885
+    ],
+    "by_seed": {
+     "21": 0.7712974639204148,
+     "22": 0.7913932056993233,
+     "23": 0.8260589865399841
+    }
+   },
+   "extra_legitimate_refused_share": {
+    "value": 0.006578345412875823,
+    "interval": [
+     0.004827614109942667,
+     0.008606437740624164
+    ]
+   },
+   "better": false
+  },
+  "rules": {
+   "reduction_of_admitted_abuse": {
+    "value": 0.27144220809553776,
+    "interval": [
+     0.19917434744469642,
+     0.3477280436115996
+    ],
+    "by_seed": {
+     "21": 0.30708410719023616,
+     "22": 0.18331891100312858,
+     "23": 0.313878586765567
+    }
+   },
+   "extra_legitimate_refused_share": {
+    "value": -0.0004151190740799837,
+    "interval": [
+     -0.0008903553354662476,
+     -1.8034774885977775e-06
+    ]
+   },
+   "better": true
+  }
+ },
+ "h2_supported": false
+}

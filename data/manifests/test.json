@@ -1,0 +1,141 @@
+{
+ "run": "https://github.com/Dharmraj06/High-Performance-Rate-Limiter/actions/runs/52969241199",
+ "recordings": [
+  {
+   "name": "test_a-13-conventional-0",
+   "split": "test_a",
+   "seed": 13,
+   "shard": "0/2",
+   "system": "conventional",
+   "clients": 400,
+   "requests": 247297,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.61,
+    "p95": 1.17,
+    "p99": 1.51
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.51,
+    "p99": 1.27
+   },
+   "sha256": {
+    "events.jsonl.gz": "1613862590397e60aebbc1e7829331ffc35800bbfe3a69ef8c6f19cfa8a8d500",
+    "labels.jsonl.gz": "1435850bd5d0678b50f1aa5981d46ed80321720cfaf1c79d9a9518268bafa01a",
+    "manifest.json": "d5a844e99d4e7c156992e801e1a5f97d1ddcec161a31efea8db80e37d2ee3dad"
+   }
+  },
+  {
+   "name": "test_a-13-conventional-1",
+   "split": "test_a",
+   "seed": 13,
+   "shard": "1/2",
+   "system": "conventional",
+   "clients": 400,
+   "requests": 219705,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.62,
+    "p95": 0.99,
+    "p99": 1.27
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.51,
+    "p99": 1.45
+   },
+   "sha256": {
+    "events.jsonl.gz": "8081782555a11506d4b9e630731348de4e45143efb3cd5f5eea12f3b0178c8b3",
+    "labels.jsonl.gz": "3756d5b339ddd073d0436bdba3f41b55278f38d55335f2ab652c4e7a3ab0049c",
+    "manifest.json": "5cf98d7400fc1d5f92084eb112b7429b553e909c4f60a6d9d4074e94c9d07176"
+   }
+  },
+  {
+   "name": "test_b-14-conventional-0",
+   "split": "test_b",
+   "seed": 14,
+   "shard": "0/2",
+   "system": "conventional",
+   "clients": 300,
+   "requests": 148346,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.45,
+    "p95": 0.7,
+    "p99": 1.01
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.54,
+    "p99": 1.79
+   },
+   "sha256": {
+    "events.jsonl.gz": "a10c338dbb89329254a6bc6bd33b7ae7b865b15b2ea811106b2849e4e50ad346",
+    "labels.jsonl.gz": "0435c438bb475e31c2109893a4f7fcb7cf144fd312189bf284e4bf9f9d39326b",
+    "manifest.json": "55a46e040da436f62dfa6cbed64261dd6a6dd117cc1903e27d270496915743fd"
+   }
+  },
+  {
+   "name": "test_b-14-conventional-1",
+   "split": "test_b",
+   "seed": 14,
+   "shard": "1/2",
+   "system": "conventional",
+   "clients": 300,
+   "requests": 127788,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "a87dfeac5d2224d5fd0223f23b216b841925aa61",
+   "latency_ms": {
+    "p50": 0.67,
+    "p95": 0.97,
+    "p99": 1.2
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.55,
+    "p99": 1.86
+   },
+   "sha256": {
+    "events.jsonl.gz": "e86bf8e14b43330b6381035e26852e5257113484b5dec1b174c62c4ec96e027c",
+    "labels.jsonl.gz": "f4cc3061683e70785b94c9dfbe3bf040d30d2ee77fddae76f1b23d8d2639c6b2",
+    "manifest.json": "577acacd68f9563783c148be314acf771339c4e2c9e549423710f4bb07527778"
+   }
+  }
+ ]
+}

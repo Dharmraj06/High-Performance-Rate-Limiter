@@ -12,9 +12,10 @@ The safety rules and the design decisions that must hold are in [CLAUDE.md](../.
 | 0. Repository preparation | Done |
 | 1. C++ gateway (G1 to G4) | Done |
 | 2. Demo API and traffic (D1 to D3) | Done |
-| 3. Features, policy, scorers (F1 to F4) | Done. The models are bootstrap models and have not been evaluated |
+| 3. Features, policy, scorers (F1 to F4) | Done |
 | 4. Live loop and demo (R1, R2) | Done |
-| 5 to 7 | Not started |
+| 5. Dataset and evaluation (E1 to E6) | Done, see [RESULTS.md](RESULTS.md). E7 (optional) not started |
+| 6 and 7 | Not started |
 
 ## Tasks
 

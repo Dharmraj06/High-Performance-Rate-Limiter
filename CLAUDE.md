@@ -84,7 +84,7 @@ ctest --test-dir build-release -j8 --output-on-failure
 ctest --test-dir build-release -R token_bucket_test --output-on-failure     # by name pattern
 
 make demo                           # the whole system, ~3 min; ARGS=--quick for ~1 min
-make train                          # simulate, build features, train models/current and models/rules, ~1 min
+make train                          # tune and train models/ from the recordings in data/raw (data/README.md), ~2 min
 
 # Python tests, ~1.5 min. They need Redis on 6390 and build-release/riskgate_gateway (or RISKGATE_BUILD_DIR).
 .venv/bin/pytest -n 6 --dist loadfile
@@ -130,7 +130,10 @@ Limits of `redisTokenBucketLimiter` that rule it out for the RiskGate request pa
 
 ### RiskGate
 
-**Implemented:** everything in the diagram below, plus traffic agents, recorder, simulator, training and demo. **Not done yet:** the recorded dataset, tuning and evaluation (phase 5), so `models/` holds bootstrap models trained on simulated traffic. Make no accuracy claims from them.
+**Implemented:** everything in the diagram below, plus traffic agents, recorder, simulator, training, demo and the evaluation (phase 5). Results: `docs/riskgate/RESULTS.md`. Neither H1 nor H2 was supported; do not present them more favourably. **Not done yet:** phases 6 and 7.
+
+- **Frozen:** the files listed in `riskgate/evaluation/experiment.py` must equal the tags `agents-frozen-v1` and `model-frozen-v1`, or no evaluation data can be recorded. Never move these tags. Tests A and B have been opened, so an improved model needs new held-out behaviours, not these.
+- Timed recordings run on GitHub with `.github/workflows/record.yml`, standard runners only.
 
 - `gatewayServer.cpp` is the request path: `beforeRouting` identifies and limits, `forward` proxies, `afterResponse` queues the event. httplib runs these on one thread, which is why a `thread_local` context links them.
 - `riskLimiter.cpp` borrows a Redis connection per call. `gateway/lua/risk_token_bucket.lua` is compiled into the binary, so rebuild after editing it.
