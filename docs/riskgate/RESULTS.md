@@ -9,7 +9,7 @@
 |---|---|
 | **H1.** Does ML detect **unseen** kinds of abuse better than tuned rules? | **No.** It caught 57.5% of the abusive clients, rules 56.0%. The difference is within chance |
 | **H2.** Does ML reduce abuse at almost no cost to legitimate clients? | **No.** It let through 80% less abuse than conventional limits, but refused 0.66 percentage points more legitimate requests. The pass mark was 0.5 |
-| **H3.** Is the added latency small? | Not measured yet (phase 6) |
+| **H3.** Is the added latency small? | **Yes.** At half of the maximum load, about 0.02 ms on the median and at most 1.4 ms on p99, on three shared machines ([PERFORMANCE.md](PERFORMANCE.md)) |
 
 - **It works for abuse it was trained on**, where ML let through 91% less than conventional limits. For unseen kinds the
   figure is 46%.

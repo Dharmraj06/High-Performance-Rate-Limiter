@@ -103,6 +103,9 @@ python3 scripts/check_clock.py      # ~1 min; must pass before any timed experim
 ./build-release/rate_limiter_benchmark
 (cd .scratch && ../build-release/final_benchmark)
 
+# HTTP load test, 20 min (--quick: 1 min). Real measurements: workflow load-test.yml on GitHub
+.venv/bin/python -m riskgate.evaluation.load_test --quick --out .scratch/load/local.json
+
 # Website, each in its own terminal
 (cd website/frontend && npm run dev)        # also: npm run build, npm run lint (oxlint)
 (cd website/backend && ./venv/bin/uvicorn main:app --reload --port 8000)
@@ -130,7 +133,7 @@ Limits of `redisTokenBucketLimiter` that rule it out for the RiskGate request pa
 
 ### RiskGate
 
-**Implemented:** everything in the diagram below, plus traffic agents, recorder, simulator, training, demo and the evaluation (phase 5). Results: `docs/riskgate/RESULTS.md`. Neither H1 nor H2 was supported; do not present them more favourably. **Not done yet:** phases 6 and 7.
+**Implemented:** everything in the diagram below, plus traffic agents, recorder, simulator, training, demo and the evaluation (phase 5). Results: `docs/riskgate/RESULTS.md`. Neither H1 nor H2 was supported; do not present them more favourably. Failure tests and load tests: `docs/riskgate/PERFORMANCE.md` (H3 supported, on shared GitHub runners; say so with every number). **Not done yet:** phase 7.
 
 - **Frozen:** the files listed in `riskgate/evaluation/experiment.py` must equal the tags `agents-frozen-v1` and `model-frozen-v1`, or no evaluation data can be recorded. Never move these tags. Tests A and B have been opened, so an improved model needs new held-out behaviours, not these.
 - Timed recordings run on GitHub with `.github/workflows/record.yml`, standard runners only.
