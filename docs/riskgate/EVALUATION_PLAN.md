@@ -70,6 +70,18 @@ One episode is one client address behaving in one way for 10 minutes. Splits nev
 - Results describe these controlled tests, not production traffic.
 - Models trained on earlier simulated traffic exist (`models/`). They are replaced in E4 and play no part here.
 
-## Deviations
+## Additions and deviations
 
-None so far.
+**31 December, before the first load test on GitHub (H3).** The plan left the method open:
+
+- `riskgate/evaluation/load_test.py`: 1,000 client addresses, 48 connections, 64 gateway threads. *Maximum load* is the
+  highest rate at which conventional limits answer every request with a p99 of at most 50 ms.
+- Each system runs 3 times for 30 seconds at 50% and at 70% of the maximum, in shuffled order. The medians are compared.
+- Three shared GitHub runners measure independently. **H3 is supported only if it holds on all three.** A machine counts
+  if its clock check passes before and after.
+- The base limit is raised so that all requests are admitted, and the risk service only observes. Otherwise refused
+  requests, which are cheaper, would make the gateway look faster.
+- The API behind the gateway is a minimal server (`benchmarks/loadTestUpstream.cpp`) instead of the existing
+  `/unlimited`, whose 8 threads cannot serve the gateway's 64 connections.
+
+No deviations so far.

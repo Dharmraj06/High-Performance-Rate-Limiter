@@ -194,6 +194,11 @@ target_compile_definitions(riskgate_gateway PRIVATE
 )
 
 
+# Target of the load tests (riskgate/evaluation/load_test.py). Not needed to run RiskGate.
+add_executable(load_test_upstream benchmarks/loadTestUpstream.cpp)
+target_include_directories(load_test_upstream SYSTEM PRIVATE external)
+target_link_libraries(load_test_upstream PRIVATE pthread)
+
 add_executable(gateway_unit_test gateway/tests/gatewayUnitTest.cpp)
 target_link_libraries(gateway_unit_test PRIVATE riskgate_core)
 rl_add_test(gateway_unit_test)
