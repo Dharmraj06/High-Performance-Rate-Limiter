@@ -1,0 +1,125 @@
+{
+ "kind": "xgboost",
+ "sha256": "8761b1aa4111538dc1a405c6337edd42222e6f8539c5b141d8ce3f5cabdc3012",
+ "feature_hash": "2145485077d66513",
+ "features": [
+  "rate_60",
+  "rate_600",
+  "burst_ratio",
+  "active_fraction_600",
+  "iat_cv_600",
+  "template_diversity_600",
+  "path_diversity_600",
+  "template_entropy_600",
+  "top_template_share_600",
+  "sequential_id_ratio_600",
+  "auth_fail_ratio_600",
+  "not_found_ratio_600",
+  "client_error_ratio_600",
+  "login_share_600",
+  "write_share_600"
+ ],
+ "thresholds": {
+  "throttle": 0.09136321395635606,
+  "restrict": 0.38496017456054693
+ },
+ "training": {
+  "note": "",
+  "git_commit": "ecd261fa526c1e7d6cd3404b260e2ec387dd24ef",
+  "data_sha256": {
+   "train.csv.gz": "fc92cd74275461b9739e4432beaa2806490de0e34e14604df252e3582eb0389b",
+   "validation.csv.gz": "09e1d42fe200c266d8c390747d6fb5464c32fcc99ebd0a6f1958907208f40043"
+  },
+  "versions": {
+   "numpy": "2.6.0",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.10.0",
+   "xgboost-cpu": "3.5.0"
+  },
+  "settings": {
+   "max_depth": 3,
+   "learning_rate": 0.12265646405008503,
+   "n_estimators": 120,
+   "min_child_weight": 6.152541325339103,
+   "subsample": 0.6556874794658323,
+   "colsample_bytree": 0.7822346939603022,
+   "reg_lambda": 7.061220975198309,
+   "balanced": true
+  },
+  "cross_validation_recall": 1.0,
+  "validation_recall": 1.0,
+  "validation_average_precision": 1.0,
+  "thresholds": {
+   "throttle": 0.09136321395635606,
+   "restrict": 0.38496017456054693
+  },
+  "validation_by_agent": {
+   "A1": {
+    "episodes": 40,
+    "throttled": 40,
+    "restricted": 40,
+    "median_seconds_to_throttle": 40.0
+   },
+   "A2": {
+    "episodes": 40,
+    "throttled": 40,
+    "restricted": 40,
+    "median_seconds_to_throttle": 10.0
+   },
+   "A3": {
+    "episodes": 40,
+    "throttled": 40,
+    "restricted": 39,
+    "median_seconds_to_throttle": 19.0
+   },
+   "A4": {
+    "episodes": 40,
+    "throttled": 40,
+    "restricted": 40,
+    "median_seconds_to_throttle": 4.0
+   },
+   "A5": {
+    "episodes": 40,
+    "throttled": 40,
+    "restricted": 40,
+    "median_seconds_to_throttle": 2.0
+   },
+   "N1": {
+    "episodes": 100,
+    "throttled": 0,
+    "restricted": 0,
+    "median_seconds_to_throttle": null
+   },
+   "N2": {
+    "episodes": 100,
+    "throttled": 0,
+    "restricted": 0,
+    "median_seconds_to_throttle": null
+   },
+   "N3": {
+    "episodes": 100,
+    "throttled": 0,
+    "restricted": 0,
+    "median_seconds_to_throttle": null
+   },
+   "N4": {
+    "episodes": 100,
+    "throttled": 6,
+    "restricted": 0,
+    "median_seconds_to_throttle": 4.0
+   },
+   "N5": {
+    "episodes": 100,
+    "throttled": 0,
+    "restricted": 0,
+    "median_seconds_to_throttle": null
+   },
+   "N6": {
+    "episodes": 100,
+    "throttled": 0,
+    "restricted": 0,
+    "median_seconds_to_throttle": null
+   }
+  }
+ }
+}

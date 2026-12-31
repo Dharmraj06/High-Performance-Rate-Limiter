@@ -1,0 +1,175 @@
+{
+ "run": "https://github.com/Dharmraj06/High-Performance-Rate-Limiter/actions/runs/52966357158",
+ "recordings": [
+  {
+   "name": "train-11-conventional-0",
+   "split": "train",
+   "seed": 11,
+   "shard": "0/3",
+   "system": "conventional",
+   "clients": 400,
+   "requests": 297014,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "ecd261fa526c1e7d6cd3404b260e2ec387dd24ef",
+   "latency_ms": {
+    "p50": 0.77,
+    "p95": 1.29,
+    "p99": 1.71
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.5,
+    "p99": 1.3
+   },
+   "sha256": {
+    "events.jsonl.gz": "6fcfc5a254a019df0d581e796a087a5a0dbe31efd171148f05ec424e2e2d6648",
+    "labels.jsonl.gz": "3927877202a5821dbc5a6bce485de832bb3cb7e11b15f7c39351b50efe9ddb8d",
+    "manifest.json": "86580e54b82d1237e8b70e1d337dcb3814f113e7e89702ee17c8d88dd9683f81"
+   }
+  },
+  {
+   "name": "train-11-conventional-1",
+   "split": "train",
+   "seed": 11,
+   "shard": "1/3",
+   "system": "conventional",
+   "clients": 400,
+   "requests": 267609,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "ecd261fa526c1e7d6cd3404b260e2ec387dd24ef",
+   "latency_ms": {
+    "p50": 0.6,
+    "p95": 1.06,
+    "p99": 1.34
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.51,
+    "p99": 1.26
+   },
+   "sha256": {
+    "events.jsonl.gz": "13fc9f6a217c36a175b4b57ccb44f8a3f6b68fe8f14726f677a13ba1e07df8e4",
+    "labels.jsonl.gz": "925970943e8a7fe352e916383be71dcb6f1a7b9eddf95e8b03d6ffd5414268d6",
+    "manifest.json": "f4a851675fcaf1172bc9abdf37b9ad1e2b624c0c8344b4e239a310ab00a547c2"
+   }
+  },
+  {
+   "name": "train-11-conventional-2",
+   "split": "train",
+   "seed": 11,
+   "shard": "2/3",
+   "system": "conventional",
+   "clients": 400,
+   "requests": 274626,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "ecd261fa526c1e7d6cd3404b260e2ec387dd24ef",
+   "latency_ms": {
+    "p50": 0.63,
+    "p95": 1.05,
+    "p99": 1.4
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.49,
+    "p99": 1.23
+   },
+   "sha256": {
+    "events.jsonl.gz": "e495e6a005d1bb2cc4f71413e0e12615a7665e52ce1f4e6d20f342a32f156f40",
+    "labels.jsonl.gz": "a49f130830406e0462a70f3d75a4ae38dc5fc4110781acf0ba938ec7b0f7dc82",
+    "manifest.json": "6702bcf20d9ab0b3ec5e10eb71ce448925159c85e5198cb9f19b25a9c4a10ec8"
+   }
+  },
+  {
+   "name": "validation-12-conventional-0",
+   "split": "validation",
+   "seed": 12,
+   "shard": "0/2",
+   "system": "conventional",
+   "clients": 400,
+   "requests": 257546,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "ecd261fa526c1e7d6cd3404b260e2ec387dd24ef",
+   "latency_ms": {
+    "p50": 0.6,
+    "p95": 1.06,
+    "p99": 1.31
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.51,
+    "p99": 1.34
+   },
+   "sha256": {
+    "events.jsonl.gz": "906561ea2a8c360b7421cfddeb467004b4ad6f6508981f56001e3f3f0a9fe0b0",
+    "labels.jsonl.gz": "7dcefc4dd46755ffe1db59a02f7d6985d2d70ec28f0f932fc24e927ef2a59c15",
+    "manifest.json": "3d6d75d87a2277da264ae25d98254f5cf19b2d7cebd59a481fc841540ed90802"
+   }
+  },
+  {
+   "name": "validation-12-conventional-1",
+   "split": "validation",
+   "seed": 12,
+   "shard": "1/2",
+   "system": "conventional",
+   "clients": 400,
+   "requests": 308223,
+   "limits": {
+    "base": [
+     20.0,
+     3.0
+    ],
+    "login": [
+     10.0,
+     0.05
+    ]
+   },
+   "git_commit": "ecd261fa526c1e7d6cd3404b260e2ec387dd24ef",
+   "latency_ms": {
+    "p50": 0.75,
+    "p95": 1.31,
+    "p99": 1.75
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.49,
+    "p99": 1.19
+   },
+   "sha256": {
+    "events.jsonl.gz": "c511966365dd4b163e95a85be7a71aaaeec771458137fec8da67439df6937df9",
+    "labels.jsonl.gz": "ef9659dc687ec51f3cea144a73dd708ee5d906e0b05a02b33b97853a7f03680f",
+    "manifest.json": "05061725b2982688f95ae8325c3bc753733e1ea4f15ca2adb9a384d41b0e31bb"
+   }
+  }
+ ]
+}

@@ -142,5 +142,9 @@ def test_labels_become_ambiguous_after_the_attack():
 @pytest.mark.parametrize("name", MODELS)
 def test_committed_models_load(name):
     model = load_model(MODELS[name])
-    assert "not evaluated" in model.metadata["training"]["note"].lower()
+    training_report = json.loads((MODELS[name].parents[1] / "results/training.json").read_text())
+    kind = training_report["shipped"] if name == "ml" else name
+    assert model.metadata["kind"] == kind
+    assert model.metadata["thresholds"] == training_report["kinds"][kind]["thresholds"]
+    assert "uncommitted" not in model.metadata["training"]["git_commit"]
     assert json.dumps(model.metadata["features"]) == json.dumps(FEATURE_NAMES)

@@ -1,6 +1,6 @@
 {
  "kind": "logistic",
- "sha256": "c6999241e78f815b7c71ba86f4120ee687ffdbcf79bcd8d573b63498b8e5d386",
+ "sha256": "295f57a96c3639cfb2dc6f53bdcb74573220bcc35d70ce16cdfca60dc76f8df6",
  "feature_hash": "2145485077d66513",
  "features": [
   "rate_60",
@@ -20,87 +20,96 @@
   "write_share_600"
  ],
  "thresholds": {
-  "throttle": 0.5,
-  "restrict": 0.8
+  "throttle": 0.543624256806571,
+  "restrict": 0.543624256806571
  },
  "training": {
-  "note": "Bootstrap model from simulated traffic, to be replaced in phase 5. Not evaluated.",
-  "git_commit": "e7025ab8695e4ce017ac284b0aa662c36a57ba35",
-  "features_file": "bootstrap.csv.gz",
-  "features_sha256": "208a753b38e82a46bfd05267ce039d4b573a4fc43bcb77981c8011f150fd3225",
-  "seed": 1,
-  "episodes": {
-   "train": 334,
-   "validation": 141
+  "note": "",
+  "git_commit": "ecd261fa526c1e7d6cd3404b260e2ec387dd24ef",
+  "data_sha256": {
+   "train.csv.gz": "fc92cd74275461b9739e4432beaa2806490de0e34e14604df252e3582eb0389b",
+   "validation.csv.gz": "09e1d42fe200c266d8c390747d6fb5464c32fcc99ebd0a6f1958907208f40043"
   },
   "versions": {
    "numpy": "2.6.0",
    "pandas": "3.1.2",
-   "scikit-learn": "1.10.0"
+   "scikit-learn": "1.10.0",
+   "xgboost-cpu": "3.5.0"
+  },
+  "settings": {
+   "alpha": 0.4031809067980178,
+   "class_weight": "balanced"
+  },
+  "cross_validation_recall": 1.0,
+  "validation_recall": 1.0,
+  "validation_average_precision": 1.0,
+  "thresholds": {
+   "throttle": 0.543624256806571,
+   "restrict": 0.543624256806571
   },
   "validation_by_agent": {
    "A1": {
-    "episodes": 7,
-    "throttled": 7,
-    "restricted": 7,
-    "median_seconds_to_throttle": 4.0
+    "episodes": 40,
+    "throttled": 40,
+    "restricted": 40,
+    "median_seconds_to_throttle": 40.0
    },
    "A2": {
-    "episodes": 7,
-    "throttled": 7,
-    "restricted": 7,
-    "median_seconds_to_throttle": 6.0
+    "episodes": 40,
+    "throttled": 40,
+    "restricted": 40,
+    "median_seconds_to_throttle": 10.0
    },
    "A3": {
-    "episodes": 7,
-    "throttled": 7,
-    "restricted": 7,
-    "median_seconds_to_throttle": 2.0
+    "episodes": 40,
+    "throttled": 40,
+    "restricted": 39,
+    "median_seconds_to_throttle": 19.0
    },
    "A4": {
-    "episodes": 7,
-    "throttled": 6,
-    "restricted": 5,
+    "episodes": 40,
+    "throttled": 40,
+    "restricted": 40,
     "median_seconds_to_throttle": 4.0
    },
    "A5": {
-    "episodes": 7,
-    "throttled": 7,
-    "restricted": 7,
+    "episodes": 40,
+    "throttled": 40,
+    "restricted": 40,
     "median_seconds_to_throttle": 2.0
    },
    "N1": {
-    "episodes": 16,
+    "episodes": 100,
     "throttled": 0,
     "restricted": 0,
     "median_seconds_to_throttle": null
    },
    "N2": {
-    "episodes": 18,
+    "episodes": 100,
     "throttled": 0,
     "restricted": 0,
     "median_seconds_to_throttle": null
    },
    "N3": {
-    "episodes": 18,
+    "episodes": 100,
     "throttled": 0,
     "restricted": 0,
     "median_seconds_to_throttle": null
    },
    "N4": {
-    "episodes": 18,
-    "throttled": 0,
+    "episodes": 100,
+    "throttled": 6,
     "restricted": 0,
-    "median_seconds_to_throttle": null
+    "median_seconds_to_throttle": 6.0
    },
    "N5": {
-    "episodes": 18,
+    "episodes": 100,
     "throttled": 0,
     "restricted": 0,
     "median_seconds_to_throttle": null
    },
    "N6": {
-    "episodes": 18,
+    "episodes": 100,
     "throttled": 0,
     "restricted": 0,
     "median_seconds_to_throttle": null

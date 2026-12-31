@@ -1,8 +1,5 @@
 {
- "rate_60": 5.484796933490655,
- "sequential_id_ratio_600": 0.7,
- "auth_fail_ratio_600": 0.5,
- "not_found_ratio_600": 0.4,
- "client_error_ratio_600": 0.4,
- "login_share_600": 0.8
+ "rate_60": 5.280271914929753,
+ "auth_fail_ratio_600": 0.31040310271484933,
+ "not_found_ratio_600": 0.07692307692307693
 }
