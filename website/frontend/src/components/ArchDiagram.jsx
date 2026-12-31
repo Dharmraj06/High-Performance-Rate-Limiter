@@ -431,6 +431,57 @@ export function RedisDiagram() {
   )
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   E. RiskGateDiagram
+   The path of a request on top (left to right on desktop), and the
+   background loop below it. Requests never wait for the background loop.
+══════════════════════════════════════════════════════════════════════ */
+export function RiskGateDiagram() {
+  return (
+    <div>
+      <SubTitle>Every Request</SubTitle>
+      <div className="hidden md:flex" style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <Node label="Client" />
+        <HConn label="request" width={96} />
+        <Node label="C++ Gateway" sub="limit by current tier" highlight />
+        <HConn label="if allowed" width={96} />
+        <Node label="Your API" />
+      </div>
+      <div className="flex md:hidden" style={{ flexDirection: 'column', alignItems: 'center' }}>
+        <Node label="Client" />
+        <VConn label="request" />
+        <Node label="C++ Gateway" sub="limit by current tier" highlight />
+        <VConn label="if allowed" />
+        <Node label="Your API" />
+      </div>
+      <Annotation mt={12}>one Redis call reads the tier and takes a token</Annotation>
+
+      <Divider />
+
+      <SubTitle>In the Background, Every 2 Seconds</SubTitle>
+      <div className="hidden md:flex" style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <Node label="Redis Stream" sub="what happened" />
+        <HConn width={64} />
+        <Node label="15 Features" sub="per client" />
+        <HConn width={64} />
+        <Node label="Model or Rules" sub="score 0 to 1" highlight />
+        <HConn width={64} />
+        <Node label="Tier in Redis" sub="expires after 60 s" />
+      </div>
+      <div className="flex md:hidden" style={{ flexDirection: 'column', alignItems: 'center' }}>
+        <Node label="Redis Stream" sub="what happened" />
+        <VConn />
+        <Node label="15 Features" sub="per client" />
+        <VConn />
+        <Node label="Model or Rules" sub="score 0 to 1" highlight />
+        <VConn />
+        <Node label="Tier in Redis" sub="expires after 60 s" />
+      </div>
+      <Annotation mt={12}>requests never wait for this part</Annotation>
+    </div>
+  )
+}
+
 /* ── Legacy re-exports for any file that still imports ArchDiagram ─── */
 /** @deprecated Use InMemoryPipeline, ConcurrentClientsDiagram, etc. instead. */
 export function ArchNode(props) { return <Node {...props} /> }

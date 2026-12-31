@@ -118,6 +118,11 @@ export default function Benchmarks() {
               baseline measurements, and a standalone <Mono>std::chrono</Mono> harness measuring the
               64-shard architecture across single-thread, same-client, and multi-client concurrency scenarios.
             </BodyText>
+            <BodyText className="mt-4">
+              <strong style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Treat these numbers as approximate.</strong>{' '}
+              They were recorded on a development computer whose clock was later found to be unreliable, and have
+              not been measured again. They describe the in-memory library, not RiskGate's gateway.
+            </BodyText>
           </div>
         </div>
       </Section>

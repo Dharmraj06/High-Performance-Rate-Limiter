@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 
 const navLinks = [
   { to: '/', label: 'Overview' },
+  { to: '/rate-limiter', label: 'Rate limiter' },
   { to: '/benchmarks', label: 'Benchmarks' },
 ]
 
@@ -24,21 +25,10 @@ export default function Navbar() {
           style={{ textDecoration: 'none' }}
         >
           <span
-            className="text-xs font-medium tracking-widest uppercase"
-            style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', letterSpacing: '0.12em' }}
-          >
-            C++
-          </span>
-          <span
-            className="h-3.5 w-px"
-            style={{ backgroundColor: 'var(--border)' }}
-            aria-hidden="true"
-          />
-          <span
             className="text-sm font-medium"
             style={{ color: 'var(--text-primary)' }}
           >
-            Rate Limiter
+            RiskGate
           </span>
         </NavLink>
 

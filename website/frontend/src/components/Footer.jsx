@@ -20,20 +20,20 @@ export default function Footer() {
               className="text-sm font-semibold tracking-wide"
               style={{ color: 'var(--text-primary)' }}
             >
-              C++ Rate Limiter
+              RiskGate
             </p>
             <p
               className="text-sm leading-relaxed"
               style={{ color: 'var(--text-secondary)' }}
             >
-              High-performance in-memory and distributed rate limiting
+              API abuse detection with adaptive rate limiting. A demonstration project, tested with generated traffic.
             </p>
           </div>
 
           {/* Right Side */}
           <nav aria-label="Footer navigation" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
             <a
-              href="https://github.com/Dharmraj06/rate-limiter"
+              href="https://github.com/Dharmraj06/RiskGate"
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm no-underline transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"

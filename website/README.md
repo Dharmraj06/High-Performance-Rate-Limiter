@@ -1,4 +1,4 @@
-# Rate Limiter Website Deployment
+# RiskGate website: deployment
 
 The website has two independently deployable applications:
 

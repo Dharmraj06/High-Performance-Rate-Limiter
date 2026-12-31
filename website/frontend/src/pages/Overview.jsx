@@ -83,7 +83,7 @@ export default function Overview() {
       {/* ── Hero ────────────────────────────────────────────────────── */}
       <Section id="hero">
         <div className="page-container">
-          <SectionLabel>C++ · Performance Engineering</SectionLabel>
+          <SectionLabel>The library underneath RiskGate</SectionLabel>
           <PageHeading className="mb-3">C++ Rate Limiter</PageHeading>
           <div className="prose-narrow">
             <p
@@ -92,7 +92,8 @@ export default function Overview() {
             >
               A high-performance C++ rate limiter implementing four in-memory algorithms and a distributed
               Redis-backed engine. The project demonstrates how lock partitioning across 64 independent
-              shards eliminates global mutex contention and scales throughput with thread count.
+              shards eliminates global mutex contention and scales throughput with thread count. RiskGate's
+              gateway uses its token bucket when Redis fails.
             </p>
           </div>
 
