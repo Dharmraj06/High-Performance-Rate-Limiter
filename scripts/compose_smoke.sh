@@ -60,7 +60,7 @@ docker compose stop --timeout 5 demo-api
 answer=$(curl -s -o /dev/null --max-time 10 -w '%{http_code} %{time_total}' "$GATEWAY/products/1" || true)
 [ "${answer% *}" = 502 ] || [ "${answer% *}" = 504 ] || fail "wrong answer without the API: $answer"
 ok "a clear error without the API ($answer s)"
-docker compose start --wait demo-api
+docker compose up --wait --wait-timeout 60 demo-api
 
 docker compose stop --timeout 5 redis
 sleep 1

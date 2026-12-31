@@ -50,6 +50,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # a test compares with the first commit
       - name: Install Redis and Python packages
         run: |
           sudo systemctl mask redis-server
@@ -74,4 +75,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Start, attack and break the system
-        run: scripts/compose_smoke.sh
+        run: |
+          docker version --format 'Docker Engine {{.Server.Version}}'
+          docker compose version
+          scripts/compose_smoke.sh
