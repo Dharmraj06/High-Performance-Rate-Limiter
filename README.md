@@ -35,7 +35,7 @@ flowchart LR
 
 ### Try it
 
-With Docker (Compose 2.20 or newer). The first build takes several minutes:
+With Docker (tested with Compose 2.38 and 5.6). The first build takes several minutes:
 
 ```bash
 docker compose up --build --wait       # shop, gateway, Redis and risk service; gateway on http://127.0.0.1:8088

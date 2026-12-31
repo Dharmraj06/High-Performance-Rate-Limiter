@@ -16,7 +16,7 @@ The safety rules and the design decisions that must hold are in [CLAUDE.md](../.
 | 4. Live loop and demo (R1, R2) | Done |
 | 5. Dataset and evaluation (E1 to E6) | Done, see [RESULTS.md](RESULTS.md). E7 (optional) not started |
 | 6. Robustness and performance (Q1, Q2) | Done, see [PERFORMANCE.md](PERFORMANCE.md) |
-| 7. Delivery | Not started |
+| 7. Delivery (C1 to C4) | Done, see [below](#release-check). X1 (optional) not started |
 
 ## Tasks
 
@@ -120,3 +120,28 @@ Do not run load tests in parallel with anything, or heavy builds during E3 and E
   runner must be labelled as such.
 - **Test sets are recorded only after the model is frozen**, not merely left unopened. The recorder enforces it.
 - **Pushes:** each push to `main` deploys the website on Vercel, so commits are pushed in batches.
+
+## Release check
+
+31 December 2026, in a fresh clone from GitHub, following the README. Tag `riskgate-v1.0`.
+
+| # | Deliverable | Checked by |
+|---|---|---|
+| 1 | Working RiskGate | `make demo`: all six steps, in the clone |
+| 2 | C++ gateway and Python service together | The same, and `scripts/compose_smoke.sh` |
+| 3 | Events through Redis | 1,000 requests give 1,000 events (`test_limits_and_events.py`); none lost in the load test |
+| 4 | Model and repeatable training | `make train` in the clone gave identical `model.json` files, all four |
+| 5 | Traffic generator | Same seed, same plan (`test_traffic.py`) |
+| 6 | Evaluation with honest limits | [RESULTS.md](RESULTS.md), [LIMITATIONS.md](LIMITATIONS.md). H1 and H2 not supported |
+| 7 | Automated tests | 210 Python and 10 C++ tests, in the clone and in CI |
+| 8 | Docker Compose | `scripts/compose_smoke.sh`, here and in CI |
+| 9 | README | Its commands were run in the clone, except the benchmarks |
+| 10 | Architecture diagram | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| 11 | Performance and evaluation report | [PERFORMANCE.md](PERFORMANCE.md), [RESULTS.md](RESULTS.md) |
+| 12 | Demo instructions | [DEMO.md](DEMO.md), both variants |
+
+**Not perfect:**
+
+- `make train` needs the recordings (116 MB), which are not in Git. GitHub deletes its copies 14 days after recording.
+- `test_load.py` failed once in the clone while a training started at the same time. It passed in all 16 repetitions, 13 of
+  them under load. The cause was not found; a server that needed over 20 s to start is likely.

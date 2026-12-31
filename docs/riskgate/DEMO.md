@@ -5,7 +5,7 @@ the attackers. RiskGate recognises them by their behaviour and slows down only t
 
 ## Before you present
 
-- With Docker: Docker with Compose 2.20 or newer. Run `docker compose --profile demo build` beforehand; the first build
+- With Docker: tested with Docker 28 and 29, Compose 2.38 and 5.6. Run `docker compose --profile demo build` beforehand; the first build
   takes several minutes.
 - Without Docker: Linux, GCC 13, CMake, Python 3.12 and Redis. Run `scripts/setup.sh`, then `make demo` once.
 - Ports 8088 and 9100 must be free.

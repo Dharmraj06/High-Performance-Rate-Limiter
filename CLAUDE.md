@@ -135,7 +135,7 @@ Limits of `redisTokenBucketLimiter` that rule it out for the RiskGate request pa
 
 ### RiskGate
 
-**Implemented:** everything in the diagram below, plus traffic agents, recorder, simulator, training, demo and the evaluation (phase 5). Results: `docs/riskgate/RESULTS.md`. Neither H1 nor H2 was supported; do not present them more favourably. Failure tests and load tests: `docs/riskgate/PERFORMANCE.md` (H3 supported, on shared GitHub runners; say so with every number). **Not done yet:** phase 7.
+**Implemented:** everything in the diagram below, plus traffic agents, recorder, simulator, training, demo and the evaluation (phase 5). Results: `docs/riskgate/RESULTS.md`. Neither H1 nor H2 was supported; do not present them more favourably. Failure tests and load tests: `docs/riskgate/PERFORMANCE.md` (H3 supported, on shared GitHub runners; say so with every number). All planned phases are done; what was checked for the release is in `ROADMAP.md`. Optional and not started: E7, X1.
 
 - **Frozen:** the files listed in `riskgate/evaluation/experiment.py` must equal the tags `agents-frozen-v1` and `model-frozen-v1`, or no evaluation data can be recorded. Never move these tags. Tests A and B have been opened, so an improved model needs new held-out behaviours, not these.
 - Timed recordings run on GitHub with `.github/workflows/record.yml`, standard runners only. `ci.yml` runs all tests and
