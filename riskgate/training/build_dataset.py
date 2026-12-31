@@ -1,16 +1,19 @@
 """Turns events and labels into a table of features.
 
-    python -m riskgate.training.build_dataset --data data/raw/bootstrap --out data/features/bootstrap.csv.gz
+    python -m riskgate.training.build_dataset --data data/raw/train-* --out data/features/train.csv.gz
 
 Replays each client's events through the live feature module. Every two
 seconds, as in the live service, a client with enough requests gives one row,
-computed only from events that had reached the stream by then.
+computed only from events that had reached the stream by then. The shards of a
+split go into one table. A second file, NAME.episodes.csv, lists all episodes,
+because clients with too few requests have no rows but still count.
 """
 
 import argparse
 import collections
 import gzip
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import pandas as pd
@@ -79,15 +82,32 @@ def build(directory: Path) -> pd.DataFrame:
     return pd.concat(tables, ignore_index=True)
 
 
+def load_table(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The feature table and the list of episodes (episode, agent)."""
+    return pd.read_csv(path), pd.read_csv(episodes_file(path))
+
+
+def episodes_file(path: Path) -> Path:
+    return path.with_name(path.name.removesuffix(".csv.gz") + ".episodes.csv")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--data", type=Path, required=True, help="directory with events, labels and manifest")
+    parser.add_argument("--data", type=Path, nargs="+", required=True,
+                        help="directories with events, labels and manifest")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    table = build(args.data)
+    with ProcessPoolExecutor() as pool:
+        table = pd.concat(pool.map(build, args.data), ignore_index=True)
+    episodes = pd.DataFrame([(e["id"], e["agent"]) for directory in args.data
+                             for e in json.loads((directory / "manifest.json").read_text())["episodes"]],
+                            columns=["episode", "agent"])
+    if episodes["episode"].duplicated().any():
+        raise SystemExit("An episode appears twice")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(args.out, index=False, compression={"method": "gzip", "mtime": 0})
-    print(f"{len(table)} rows from {table['episode'].nunique()} episodes in {args.out}")
+    episodes.to_csv(episodes_file(args.out), index=False)
+    print(f"{len(table)} rows from {table['episode'].nunique()} of {len(episodes)} episodes in {args.out}")
 
 
 if __name__ == "__main__":

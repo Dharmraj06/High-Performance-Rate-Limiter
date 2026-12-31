@@ -1,0 +1,327 @@
+{
+ "budget": 0.005,
+ "base": {
+  "capacity": 20,
+  "rate": 3,
+  "legitimate_refused": 0.00351
+ },
+ "login": {
+  "capacity": 10,
+  "rate": 0.05,
+  "legitimate_refused": 0.0
+ },
+ "seed": 101,
+ "legitimate": {
+  "clients": 150,
+  "requests": 52655,
+  "logins": 427
+ },
+ "python_bucket_agreement": {
+  "share": 0.99864,
+  "decisions": 211080
+ },
+ "base_grid": [
+  {
+   "capacity": 10,
+   "rate": 2,
+   "legitimate_refused": 0.09879
+  },
+  {
+   "capacity": 15,
+   "rate": 2,
+   "legitimate_refused": 0.08977
+  },
+  {
+   "capacity": 20,
+   "rate": 2,
+   "legitimate_refused": 0.08111
+  },
+  {
+   "capacity": 30,
+   "rate": 2,
+   "legitimate_refused": 0.06592
+  },
+  {
+   "capacity": 40,
+   "rate": 2,
+   "legitimate_refused": 0.05392
+  },
+  {
+   "capacity": 10,
+   "rate": 2.5,
+   "legitimate_refused": 0.03726
+  },
+  {
+   "capacity": 15,
+   "rate": 2.5,
+   "legitimate_refused": 0.03061
+  },
+  {
+   "capacity": 20,
+   "rate": 2.5,
+   "legitimate_refused": 0.02482
+  },
+  {
+   "capacity": 30,
+   "rate": 2.5,
+   "legitimate_refused": 0.01582
+  },
+  {
+   "capacity": 40,
+   "rate": 2.5,
+   "legitimate_refused": 0.01039
+  },
+  {
+   "capacity": 10,
+   "rate": 3,
+   "legitimate_refused": 0.00739
+  },
+  {
+   "capacity": 15,
+   "rate": 3,
+   "legitimate_refused": 0.00503
+  },
+  {
+   "capacity": 20,
+   "rate": 3,
+   "legitimate_refused": 0.00351
+  },
+  {
+   "capacity": 30,
+   "rate": 3,
+   "legitimate_refused": 0.00135
+  },
+  {
+   "capacity": 40,
+   "rate": 3,
+   "legitimate_refused": 0.00019
+  },
+  {
+   "capacity": 10,
+   "rate": 3.5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 15,
+   "rate": 3.5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 20,
+   "rate": 3.5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 30,
+   "rate": 3.5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 40,
+   "rate": 3.5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 10,
+   "rate": 4,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 15,
+   "rate": 4,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 20,
+   "rate": 4,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 30,
+   "rate": 4,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 40,
+   "rate": 4,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 10,
+   "rate": 5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 15,
+   "rate": 5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 20,
+   "rate": 5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 30,
+   "rate": 5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 40,
+   "rate": 5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 10,
+   "rate": 6,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 15,
+   "rate": 6,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 20,
+   "rate": 6,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 30,
+   "rate": 6,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 40,
+   "rate": 6,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 10,
+   "rate": 8,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 15,
+   "rate": 8,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 20,
+   "rate": 8,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 30,
+   "rate": 8,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 40,
+   "rate": 8,
+   "legitimate_refused": 0.0
+  }
+ ],
+ "login_grid": [
+  {
+   "capacity": 5,
+   "rate": 0.05,
+   "legitimate_refused": 0.13583
+  },
+  {
+   "capacity": 10,
+   "rate": 0.05,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 15,
+   "rate": 0.05,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 20,
+   "rate": 0.05,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 5,
+   "rate": 0.1,
+   "legitimate_refused": 0.05855
+  },
+  {
+   "capacity": 10,
+   "rate": 0.1,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 15,
+   "rate": 0.1,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 20,
+   "rate": 0.1,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 5,
+   "rate": 0.2,
+   "legitimate_refused": 0.00937
+  },
+  {
+   "capacity": 10,
+   "rate": 0.2,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 15,
+   "rate": 0.2,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 20,
+   "rate": 0.2,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 5,
+   "rate": 0.3,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 10,
+   "rate": 0.3,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 15,
+   "rate": 0.3,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 20,
+   "rate": 0.3,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 5,
+   "rate": 0.5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 10,
+   "rate": 0.5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 15,
+   "rate": 0.5,
+   "legitimate_refused": 0.0
+  },
+  {
+   "capacity": 20,
+   "rate": 0.5,
+   "legitimate_refused": 0.0
+  }
+ ]
+}

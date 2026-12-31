@@ -32,10 +32,10 @@ struct Config
     std::vector<std::string> trustedProxies; // exact addresses allowed to set X-Forwarded-For
 
     Mode mode = Mode::Adaptive;
-    TierLimit normal{20, 5};
-    TierLimit throttle{5, 1.25}; // rate is always 0.25 x the normal rate
+    TierLimit normal{20, 3}; // this and login: chosen from pilot traffic, results/limits.json
+    TierLimit throttle{5, 0.75}; // rate is always 0.25 x the normal rate
     TierLimit restricted{2, 0.1};
-    TierLimit login{10, 0.2}; // extra bucket for POST loginPath
+    TierLimit login{10, 0.05}; // extra bucket for POST loginPath
     std::string loginPath = "/login";
 
     std::string redisHost = "127.0.0.1";

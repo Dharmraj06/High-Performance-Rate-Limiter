@@ -1,37 +1,41 @@
-"""Trains a scorer and chooses its thresholds.
+"""Tunes rules, Logistic Regression and XGBoost and chooses the shipped model.
 
-    python -m riskgate.training.train --features data/features/bootstrap.csv.gz --kind logistic --out models/current
+    python -m riskgate.training.train --train data/features/train.csv.gz \
+        --validation data/features/validation.csv.gz --out models --report results/training.json
 
-Episodes, not rows, are divided into a training and a validation part, because
-neighbouring windows of one client are nearly identical. Thresholds come from
-replaying the real tier policy on the validation part:
-
-    throttle: lowest value at which at most 1% of legitimate episodes leave NORMAL
-    restrict: lowest value at which no legitimate episode is restricted
+Follows docs/riskgate/EVALUATION_PLAN.md: every kind gets 30 random trials,
+judged by recall at 1% legitimate episodes in 5-fold cross-validation over
+episodes of the training split. Thresholds come from the validation split.
+Writes rules, logistic, xgboost, and `current`, a copy of the shipped model.
 """
 
 import argparse
 import hashlib
 import importlib.metadata
 import json
+import math
 import random
 import subprocess
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from riskgate.features import FEATURE_NAMES
-from riskgate.model_io import save_model
-from riskgate.policy import ClientState, Policy, Tier
-from riskgate.scorers import LogisticScorer, RulesScorer, Scorer
-from riskgate.traffic.manifest import ABUSIVE_AGENTS
+from riskgate.model_io import load_model, save_model
+from riskgate.policy import Policy, Tier
+from riskgate.scorers import LogisticScorer, RulesScorer, Scorer, XGBoostScorer
+from riskgate.training.build_dataset import load_table
+from riskgate.training.episodes import (BUDGET, average_precision, bootstrap, episode_scores, lowest_threshold,
+                                        recall_at_budget, replay_policy)
 
-VALIDATION_SHARE = 0.3
-SAMPLE_MS = 30_000  # one training row per episode and 30 seconds
-THROTTLE_BUDGET = 0.01
+KINDS = ("rules", "logistic", "xgboost")
+TRIALS = 30
+FOLDS = 5
+MIN_GAIN = 0.05  # recall XGBoost must gain over Logistic Regression to be shipped
 
-# Chosen by hand; to be tuned like the model hyperparameters in phase 5.
+# The first trial of the rules; the others vary these conditions.
 RULE_LIMITS = {
     "rate_60": float(np.log1p(240)),  # 4 requests per second
     "sequential_id_ratio_600": 0.7,
@@ -41,91 +45,146 @@ RULE_LIMITS = {
     "login_share_600": 0.8,
 }
 
-# Lowest allowed thresholds. With few validation episodes the budgets alone
-# would accept thresholds that are too sensitive. For rules, one condition must
-# be met to throttle and two to restrict.
-FLOORS = {"logistic": (0.5, 0.8), "rules": (1.0, 2.0)}
-HIGHEST = {"logistic": 1.0, "rules": len(RULE_LIMITS) + 1.0}
+
+def matrix(table: pd.DataFrame) -> np.ndarray:
+    return table[list(FEATURE_NAMES)].to_numpy()
 
 
-def split_episodes(table: pd.DataFrame, seed: int) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Divides the episodes of every agent in the same proportion."""
-    rng = random.Random(seed)
-    validation: set[str] = set()
-    for _, group in table.groupby("agent"):
-        episodes = sorted(group["episode"].unique())
-        validation.update(rng.sample(episodes, round(VALIDATION_SHARE * len(episodes))))
-    chosen = table["episode"].isin(validation)
-    return table[~chosen], table[chosen]
+def training_rows(table: pd.DataFrame) -> pd.DataFrame:
+    """One row per 30 seconds, and per 10 in a client's first 30, when it is hardest to judge."""
+    tick = table.groupby("episode").cumcount()
+    return table[((tick % 15 == 0) | ((tick < 15) & (tick % 5 == 0))) & (table["label"] >= 0)]
 
 
-def fit_logistic(train: pd.DataFrame) -> dict:
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.preprocessing import StandardScaler
+def draw(kind: str, trial: int, rows: pd.DataFrame) -> dict:
+    """The settings of one trial."""
+    rng = random.Random(f"{kind}:{trial}")
 
-    rows = train[(train["now"] % SAMPLE_MS == 0) & (train["label"] >= 0)]
-    scaler = StandardScaler().fit(rows[list(FEATURE_NAMES)].to_numpy())
-    model = LogisticRegression(alpha=10, class_weight="balanced", max_iter=5000)
-    model.fit(scaler.transform(rows[list(FEATURE_NAMES)].to_numpy()), rows["label"])
-    return {"mean": scaler.mean_.tolist(), "scale": scaler.scale_.tolist(),
-            "coefficients": model.coef_[0].tolist(), "intercept": float(model.intercept_[0])}
+    def log_uniform(low: float, high: float) -> float:
+        return low * (high / low) ** rng.random()
 
-
-def replay_policy(table: pd.DataFrame, scores: np.ndarray, policy: Policy) -> dict[str, dict]:
-    """For each episode: its agent, highest tier and seconds until THROTTLE."""
-    results: dict[str, dict] = {}
-    columns = (table["episode"], table["agent"], table["now"], table["total_requests"])
-    states: dict[str, ClientState] = {}
-    for episode, agent, now, total, score in zip(*(c.tolist() for c in columns), scores.tolist()):
-        if episode not in states:
-            states[episode] = ClientState()
-            results[episode] = {"agent": agent, "highest": Tier.NORMAL, "started": now, "throttled_after": None}
-        tier = states[episode].update(policy, score, total, now / 1000)
-        result = results[episode]
-        if tier > Tier.NORMAL and result["throttled_after"] is None:
-            result["throttled_after"] = (now - result["started"]) / 1000
-        result["highest"] = max(result["highest"], tier)
-    return results
+    if kind == "rules":
+        if trial == 0:
+            return RULE_LIMITS
+        # Each limit is a value that few legitimate windows exceed.
+        legitimate = rows[rows["label"] == 0]
+        names = [name for name in RULE_LIMITS if rng.random() < 0.8] or list(RULE_LIMITS)
+        limits = {name: float(legitimate[name].quantile(1 - log_uniform(0.0005, 0.2))) for name in names}
+        return {name: max(limit, 0.01) for name, limit in limits.items()}
+    if kind == "logistic":
+        return {"alpha": log_uniform(1e-3, 1e3), "class_weight": rng.choice(["balanced", None])}
+    return {
+        "max_depth": rng.randint(2, 6), "learning_rate": log_uniform(0.02, 0.3), "n_estimators": rng.randint(50, 400),
+        "min_child_weight": log_uniform(1, 30), "subsample": rng.uniform(0.5, 1), "colsample_bytree": rng.uniform(0.5, 1),
+        "reg_lambda": log_uniform(0.1, 30), "balanced": rng.random() < 0.5,
+    }
 
 
-def choose_thresholds(table: pd.DataFrame, scorer: Scorer, kind: str) -> tuple[float, float]:
-    legitimate = table[~table["agent"].isin(ABUSIVE_AGENTS)]
-    scores = scorer.score(legitimate[list(FEATURE_NAMES)].to_numpy())
-    episodes = legitimate["episode"].nunique()
+def fit(kind: str, settings: dict, rows: pd.DataFrame) -> tuple[Scorer, bytes]:
+    """The scorer and the content of its model.json."""
+    if kind == "rules":
+        return RulesScorer(settings), (json.dumps(settings, indent=1) + "\n").encode()
+    labels = rows["label"].to_numpy()
+    if kind == "logistic":
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.preprocessing import StandardScaler
 
-    def share_reaching(tier: Tier, policy: Policy) -> float:
-        results = replay_policy(legitimate, scores, policy).values()
-        return sum(r["highest"] >= tier for r in results) / episodes
+        scaler = StandardScaler().fit(matrix(rows))
+        model = LogisticRegression(**settings, max_iter=5000).fit(scaler.transform(matrix(rows)), labels)
+        parameters = {"mean": scaler.mean_.tolist(), "scale": scaler.scale_.tolist(),
+                      "coefficients": model.coef_[0].tolist(), "intercept": float(model.intercept_[0])}
+        return LogisticScorer(**parameters), (json.dumps(parameters, indent=1) + "\n").encode()
 
-    def lowest(floor: float, acceptable) -> float:
-        # A higher threshold never makes more clients reach a tier, so bisect.
-        values = np.linspace(floor, HIGHEST[kind], 201)
-        low, high = 0, len(values) - 1
-        while low < high:
-            middle = (low + high) // 2
-            low, high = (low, middle) if acceptable(values[middle]) else (middle + 1, high)
-        return round(float(values[low]), 6)
+    import xgboost
 
-    throttle = lowest(FLOORS[kind][0],
-                      lambda t: share_reaching(Tier.THROTTLE, Policy(t, HIGHEST[kind])) <= THROTTLE_BUDGET)
-    restrict = lowest(max(throttle, FLOORS[kind][1]),
-                      lambda t: share_reaching(Tier.RESTRICT, Policy(throttle, t)) == 0)
-    return throttle, restrict
+    settings = dict(settings)
+    weight = (labels == 0).sum() / (labels == 1).sum() if settings.pop("balanced") else 1.0
+    rounds = settings.pop("n_estimators")
+    booster = xgboost.train(
+        {**settings, "objective": "binary:logistic", "tree_method": "hist", "scale_pos_weight": weight, "seed": 1,
+         "nthread": 1}, xgboost.DMatrix(matrix(rows), label=labels), rounds)
+    return XGBoostScorer(booster), bytes(booster.save_raw("json"))
 
 
-def report(table: pd.DataFrame, scorer: Scorer, policy: Policy) -> dict[str, dict]:
-    results = replay_policy(table, scorer.score(table[list(FEATURE_NAMES)].to_numpy()), policy).values()
+def folds(episodes: pd.DataFrame) -> dict[str, int]:
+    """The fold of each episode; every agent is spread evenly."""
+    rng = random.Random(1)
+    result = {}
+    for _, group in episodes.groupby("agent"):
+        names = sorted(group["episode"])
+        rng.shuffle(names)
+        result.update({name: i % FOLDS for i, name in enumerate(names)})
+    return result
+
+
+_data: tuple[pd.DataFrame, pd.DataFrame] | None = None  # set in every worker process
+
+
+def _load(path: Path) -> None:
+    global _data
+    _data = load_table(path)
+
+
+def run_trial(kind: str, trial: int) -> dict:
+    table, episodes = _data
+    fold = table["episode"].map(folds(episodes)).to_numpy()
+    rows = training_rows(table)
+    settings = draw(kind, trial, rows)
+    scores = np.zeros(len(table))
+    for i in range(FOLDS):
+        scorer, _ = fit(kind, settings, rows[fold[rows.index] != i])
+        scores[fold == i] = scorer.score(matrix(table[fold == i]))
+    result = episode_scores(table, scores, episodes)
+    return {"kind": kind, "trial": trial, "settings": settings, "recall": recall_at_budget(result),
+            "average_precision": average_precision(result)}
+
+
+def choose_restrict(table: pd.DataFrame, scores: np.ndarray, throttle: float) -> float:
+    """The lowest threshold, at least `throttle`, at which no legitimate episode is restricted."""
+    values = np.unique(scores[scores >= throttle])
+    candidates = np.concatenate(([throttle], np.nextafter(values, math.inf)))
+
+    def restricted(threshold: float) -> bool:
+        results = replay_policy(table, scores, Policy(throttle, threshold)).values()
+        return any(r["highest"] == Tier.RESTRICT for r in results)
+
+    # A higher threshold never makes more clients reach RESTRICT, so bisect.
+    low, high = 0, len(candidates) - 1
+    while low < high:
+        middle = (low + high) // 2
+        low, high = (middle + 1, high) if restricted(candidates[middle]) else (low, middle)
+    return float(candidates[low])
+
+
+def choose_thresholds(table: pd.DataFrame, episodes: pd.DataFrame, scorer: Scorer) -> tuple[float, float]:
+    result = episode_scores(table, scorer.score(matrix(table)), episodes)
+    legitimate = result[~result["abusive"]]
+    throttle = lowest_threshold(legitimate["score"].to_numpy())
+    tightened = set(legitimate.loc[legitimate["score"] >= throttle, "episode"])
+    part = table[table["episode"].isin(tightened)]
+    return throttle, choose_restrict(part, scorer.score(matrix(part)), throttle) if len(part) else throttle
+
+
+def by_agent(table: pd.DataFrame, episodes: pd.DataFrame, scorer: Scorer, policy: Policy) -> dict[str, dict]:
+    results = replay_policy(table, scorer.score(matrix(table)), policy)
     summary = {}
-    for agent in sorted({r["agent"] for r in results}):
-        group = [r for r in results if r["agent"] == agent]
-        delays = [r["throttled_after"] for r in group if r["throttled_after"] is not None]
+    for agent, group in episodes.groupby("agent"):
+        found = [results[e] for e in group["episode"] if e in results]
+        delays = [r["throttled_after"] for r in found if r["throttled_after"] is not None]
         summary[agent] = {
             "episodes": len(group),
-            "throttled": sum(r["highest"] >= Tier.THROTTLE for r in group),
-            "restricted": sum(r["highest"] == Tier.RESTRICT for r in group),
+            "throttled": sum(r["highest"] >= Tier.THROTTLE for r in found),
+            "restricted": sum(r["highest"] == Tier.RESTRICT for r in found),
             "median_seconds_to_throttle": float(np.median(delays)) if delays else None,
         }
     return summary
+
+
+def compare(detected: dict[str, np.ndarray], better: str, base: str) -> dict:
+    """Difference in recall with its paired 95% interval."""
+    pairs = np.column_stack([detected[better], detected[base]])
+    low, high = bootstrap([pairs], lambda m: m[:, 0] - m[:, 1])
+    return {"difference": float(pairs[:, 0].mean() - pairs[:, 1].mean()), "interval": [low, high]}
 
 
 def git_commit() -> str:
@@ -136,36 +195,80 @@ def git_commit() -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--features", type=Path, required=True)
-    parser.add_argument("--kind", choices=FLOORS, required=True)
+    parser.add_argument("--train", type=Path, required=True)
+    parser.add_argument("--validation", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--note", default="", help="stored in the metadata, for example the purpose of the model")
+    parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--note", default="", help="stored in the metadata")
+    parser.add_argument("--trials", type=int, default=TRIALS)
+    parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args()
 
-    train, validation = split_episodes(pd.read_csv(args.features), args.seed)
-    if args.kind == "logistic":
-        parameters = fit_logistic(train)
-        scorer: Scorer = LogisticScorer(**parameters)
-    else:
-        parameters = RULE_LIMITS
-        scorer = RulesScorer(parameters)
-    throttle, restrict = choose_thresholds(validation, scorer, args.kind)
-    summary = report(validation, scorer, Policy(throttle, restrict))
+    with ProcessPoolExecutor(args.workers, initializer=_load, initargs=(args.train,)) as pool:
+        jobs = [(kind, trial) for kind in KINDS for trial in range(args.trials)]
+        trials = list(pool.map(run_trial, *zip(*jobs)))
+    train, _ = load_table(args.train)
+    table, episodes = load_table(args.validation)
+    rows = training_rows(train)
+    abusive = episode_scores(table, np.zeros(len(table)), episodes)["abusive"].to_numpy()
 
-    save_model(args.out, args.kind, (json.dumps(parameters, indent=1) + "\n").encode(),
-               throttle_at=throttle, restrict_at=restrict, training={
-                   "note": args.note,
-                   "git_commit": git_commit(),
-                   "features_file": args.features.name,
-                   "features_sha256": hashlib.sha256(args.features.read_bytes()).hexdigest(),
-                   "seed": args.seed,
-                   "episodes": {"train": train["episode"].nunique(), "validation": validation["episode"].nunique()},
-                   "versions": {p: importlib.metadata.version(p) for p in ("numpy", "pandas", "scikit-learn")},
-                   "validation_by_agent": summary,
-               })
-    print(f"{args.kind}: throttle at {throttle}, restrict at {restrict}")
-    print(pd.DataFrame(summary).T.to_string())
+    origin = {
+        "note": args.note, "git_commit": git_commit(),
+        "data_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (args.train, args.validation)},
+        "versions": {p: importlib.metadata.version(p) for p in ("numpy", "pandas", "scikit-learn", "xgboost-cpu")},
+    }
+    chosen, detected, summary = {}, {}, {}
+    for kind in KINDS:
+        best = max((t for t in trials if t["kind"] == kind), key=lambda t: (t["recall"], t["average_precision"]))
+        scorer, content = fit(kind, best["settings"], rows)
+        throttle, restrict = choose_thresholds(table, episodes, scorer)
+        result = episode_scores(table, scorer.score(matrix(table)), episodes)
+        detected[kind] = (result["score"] >= throttle).to_numpy()[abusive]
+        summary[kind] = {
+            "settings": best["settings"], "cross_validation_recall": best["recall"],
+            "validation_recall": float(detected[kind].mean()),
+            "validation_average_precision": average_precision(result),
+            "thresholds": {"throttle": throttle, "restrict": restrict},
+            "validation_by_agent": by_agent(table, episodes, scorer, Policy(throttle, restrict)),
+        }
+        chosen[kind] = {"throttle_at": throttle, "restrict_at": restrict, "content": content,
+                        "training": {**origin, **summary[kind]}}
+        save_model(args.out / kind, kind, content, throttle_at=throttle, restrict_at=restrict,
+                   training=chosen[kind]["training"])
+
+    gain = compare(detected, "xgboost", "logistic")
+    shipped = "xgboost" if gain["difference"] >= MIN_GAIN and gain["interval"][0] > 0 else "logistic"
+    save_model(args.out / "current", shipped, chosen[shipped]["content"], throttle_at=chosen[shipped]["throttle_at"],
+               restrict_at=chosen[shipped]["restrict_at"], training=chosen[shipped]["training"])
+    load_model(args.out / "current")
+
+    # Leave one attack out: how well is an attack found that training never saw?
+    unseen = {}
+    for kind in ("logistic", "xgboost"):
+        for agent in sorted(set(episodes.loc[episodes["episode"].isin(table["episode"]), "agent"])):
+            if not agent.startswith("A"):
+                continue
+            scorer, _ = fit(kind, summary[kind]["settings"], rows[rows["agent"] != agent])
+            result = episode_scores(table, scorer.score(matrix(table)), episodes)
+            threshold = lowest_threshold(result.loc[~result["abusive"], "score"].to_numpy())
+            unseen.setdefault(agent, {})[kind] = float((result.loc[result["agent"] == agent, "score"] >= threshold).mean())
+        unseen.setdefault("budget", BUDGET)
+
+    from sklearn.metrics import roc_auc_score
+
+    single = {name: max(auc := roc_auc_score(rows["label"], rows[name]), 1 - auc) for name in FEATURE_NAMES}
+    report = {**origin, "shipped": shipped, "xgboost_minus_logistic": gain,
+              "best_rules_minus_logistic": compare(detected, "rules", "logistic"), "kinds": summary,
+              "recall_of_attack_left_out": unseen, "single_feature_roc_auc": single, "trials": trials}
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(json.dumps(report, indent=1) + "\n")
+
+    for kind in KINDS:
+        s = summary[kind]
+        print(f"\n{kind}: cross-validation recall {s['cross_validation_recall']:.3f}, validation recall "
+              f"{s['validation_recall']:.3f}, thresholds {s['thresholds']}")
+        print(pd.DataFrame(s["validation_by_agent"]).T.to_string())
+    print(f"\nXGBoost - Logistic: {gain}\nShipped: {shipped}")
 
 
 if __name__ == "__main__":

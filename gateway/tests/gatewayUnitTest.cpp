@@ -75,7 +75,7 @@ void testConfig()
 {
     const Config defaults = configFrom({});
     CHECK_EQUAL(defaults.redisPort, 6390);
-    CHECK_EQUAL(defaults.throttle.rate, 1.25);
+    CHECK_EQUAL(defaults.throttle.rate, 0.75);
     CHECK(defaults.trustedProxies.empty());
     CHECK(defaults.mode == Mode::Adaptive);
 

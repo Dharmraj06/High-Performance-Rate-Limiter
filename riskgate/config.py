@@ -4,13 +4,14 @@ import os
 
 import redis
 
-# Conventional limits per client: tokens, and tokens per second. The gateway reads
+# Conventional limits per client: tokens, and tokens per second. Chosen from pilot
+# traffic by riskgate.training.tune_limits (results/limits.json). The gateway reads
 # the same variables; the defaults must equal those in gateway/include/config.h.
 # Attack speeds are relative to BASE_RATE.
 BASE_CAPACITY = float(os.environ.get("BASE_CAPACITY", "20"))
-BASE_RATE = float(os.environ.get("BASE_RATE", "5"))
+BASE_RATE = float(os.environ.get("BASE_RATE", "3"))
 LOGIN_CAPACITY = float(os.environ.get("LOGIN_CAPACITY", "10"))
-LOGIN_RATE = float(os.environ.get("LOGIN_RATE", "0.2"))
+LOGIN_RATE = float(os.environ.get("LOGIN_RATE", "0.05"))
 
 
 # Of all keys; the gateway reads the same variable.

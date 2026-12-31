@@ -1,0 +1,73 @@
+{
+ "run": "https://github.com/Dharmraj06/High-Performance-Rate-Limiter/actions/runs/52963665131",
+ "recordings": [
+  {
+   "name": "pilot-101-passthrough-0",
+   "split": "pilot",
+   "seed": 101,
+   "shard": "0/1",
+   "system": "passthrough",
+   "clients": 200,
+   "requests": 251787,
+   "limits": {
+    "base": [
+     20.0,
+     5.0
+    ],
+    "login": [
+     10.0,
+     0.2
+    ]
+   },
+   "git_commit": "3b21b45d3020edb39258bef42b9adae2463f376a",
+   "latency_ms": {
+    "p50": 0.43,
+    "p95": 0.79,
+    "p99": 1.1
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.49,
+    "p99": 1.22
+   },
+   "sha256": {
+    "events.jsonl.gz": "919f5c880fe1c9e6545c31629244d3631fccc798f699133e5acebcf0c8767af0",
+    "labels.jsonl.gz": "e59632f8f8519994c17294ea7d91b1b9634e994ba62bf6480981218ebf9ec212",
+    "manifest.json": "3f1ca30a5f9fc564dcc2057c7666084df044b795be8dc3507ec252012f004383"
+   }
+  },
+  {
+   "name": "pilot-101-conventional-0",
+   "split": "pilot",
+   "seed": 101,
+   "shard": "0/1",
+   "system": "conventional",
+   "clients": 200,
+   "requests": 211080,
+   "limits": {
+    "base": [
+     20.0,
+     5.0
+    ],
+    "login": [
+     10.0,
+     0.2
+    ]
+   },
+   "git_commit": "3b21b45d3020edb39258bef42b9adae2463f376a",
+   "latency_ms": {
+    "p50": 0.59,
+    "p95": 1.05,
+    "p99": 1.29
+   },
+   "scheduling_lag_ms": {
+    "p50": 0.53,
+    "p99": 1.58
+   },
+   "sha256": {
+    "events.jsonl.gz": "062923a464ba14b30af66c011c60e2df4ce2cbcb1cdd3c7713ddc6ab81112f04",
+    "labels.jsonl.gz": "686d8d89dfe0e0b487997937dd43e8df0191567c7022a1de5222365c9b8f35f0",
+    "manifest.json": "3f1ca30a5f9fc564dcc2057c7666084df044b795be8dc3507ec252012f004383"
+   }
+  }
+ ]
+}

@@ -4,6 +4,7 @@ import subprocess
 import pytest
 
 from riskgate.evaluation import experiment
+from riskgate.evaluation.closed_loop import client_table
 from riskgate.evaluation.experiment import run_experiment
 from riskgate.evaluation.jobs import PARTS, jobs
 from riskgate.evaluation.pilot import measure
@@ -36,6 +37,21 @@ def test_conventional_run_and_python_bucket(redis, tmp_path):
     if not summary["wall_clock_steps_s"]:
         assert share > 0.98
     assert not list(redis.scan_iter("rg:exp-*"))
+
+
+def test_closed_loop_analysis_reads_a_real_recording(redis, tmp_path):
+    episodes = build_manifest("closed_loop", 1, legit=9, abusive=18, seconds=25)
+    summary = run_experiment(episodes, tmp_path, seed=1, system="ml")
+    assert not machine_independent_failures(summary)
+    if not summary["valid"]:  # the clock of this machine; irrelevant here
+        (tmp_path / "summary.json").write_text(json.dumps(summary | {"valid": True}))
+    _, clients = client_table(tmp_path)
+    assert clients["episode"].tolist() == sorted(e.id for e in episodes)
+    assert clients[["abusive_sent", "normal_sent"]].sum().sum() == summary["requests"]
+    refused = clients["abusive_sent"] - clients["abusive_admitted"] + clients["normal_refused"]
+    assert refused.sum() == summary["statuses"]["429"]
+    tightened = clients.groupby("abusive")["tightened_after"].count()
+    assert 3 <= tightened[True] < 18 and tightened[False] <= 2
 
 
 def test_changes_after_a_freeze_are_refused(monkeypatch):
