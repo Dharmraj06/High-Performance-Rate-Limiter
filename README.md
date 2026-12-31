@@ -290,7 +290,7 @@ for i in {1..12}; do curl -s -i http://127.0.0.1:8080/limited | grep -E "HTTP|X-
 
 A reverse proxy limits each client address and records every request in a Redis stream. A background service scores the behaviour of clients every two seconds and tightens the limits of suspicious ones, first to `THROTTLE` and then to `RESTRICT`. Requests never wait for it.
 
-In a controlled test with generated traffic, the ML scorer let 80% less abuse through than conventional limits and 27% less than tuned rules. It was not better than rules at detecting unseen kinds of abuse, and it wrongly slowed down a legitimate app with many dead links. See [results](docs/riskgate/RESULTS.md) and [model card](docs/riskgate/MODEL_CARD.md).
+In a controlled test with generated traffic, the ML scorer let 80% less abuse through than conventional limits and 27% less than a simple set of tuned rules. It was not better than rules at detecting unseen kinds of abuse, and it wrongly slowed down a legitimate app with many dead links. See [results](docs/riskgate/RESULTS.md) and [model card](docs/riskgate/MODEL_CARD.md).
 
 ```bash
 scripts/setup.sh && scripts/dev_up.sh

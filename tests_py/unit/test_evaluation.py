@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from riskgate.evaluation import closed_loop, offline
+from riskgate.evaluation import closed_loop, diagnose, offline
 from riskgate.features import FEATURE_NAMES
 from riskgate.model_io import Model
 
@@ -89,3 +89,22 @@ def test_time_at_a_stricter_tier(tmp_path):
     attacker = clients.set_index("agent").loc["A5"]
     assert attacker["tightened_after"] == 4 and attacker["tightened_seconds"] == 5  # from second 4 to the last, 9
     assert np.isnan(clients.set_index("agent").loc["N1", "tightened_after"])
+
+
+def test_diagnostics_count_by_behaviour(tmp_path):
+    (tmp_path / "summary.json").write_text(json.dumps({"system": "ml"}))
+    (tmp_path / "manifest.json").write_text(json.dumps({"episodes": [
+        {"agent": "A1", "ip": "1"}, {"agent": "N1", "ip": "2"}, {"agent": "N1", "ip": "3"}]}))
+    with gzip.open(tmp_path / "events.jsonl.gz", "wt") as log:
+        for ip, method, template, status, tier in (
+                ("1", "POST", "/login", "401", "NORMAL"), ("1", "POST", "/login", "429", "RESTRICT"),
+                ("2", "POST", "/cart", "400", "NORMAL"), ("2", "GET", "/x", "404", "THROTTLE"),
+                ("3", "GET", "/x", "404", "NORMAL"), ("3", "GET", "/", "200", "NORMAL")):
+            log.write(json.dumps({"ip": ip, "method": method, "tpl": template, "status": status, "tier": tier,
+                                  "decision": "deny" if status == "429" else "allow"}) + "\n")
+    counts = diagnose.traffic([tmp_path])
+    assert counts["A1"] == {"requests": 2, "admitted": 1, "post_login": 2, "post_other": 0,
+                            "share_404_of_admitted": 0, "share_400_of_admitted": 0}
+    assert counts["N1"] == {"requests": 4, "admitted": 4, "post_login": 0, "post_other": 1,
+                            "share_404_of_admitted": 0.5, "share_400_of_admitted": 0.25}
+    assert diagnose.restricted([tmp_path]) == {"ml": {"A1": 1, "N1": 0}}
