@@ -142,6 +142,6 @@ Do not run load tests in parallel with anything, or heavy builds during E3 and E
 
 **Not perfect:**
 
-- `make train` needs the recordings (116 MB), which are not in Git. GitHub deletes its copies 14 days after recording.
+- `make train` needs the recordings, which are not in Git but attached to the release: `scripts/fetch_data.sh` (121 MB).
 - `test_load.py` failed once in the clone while a training started at the same time. It passed in all 16 repetitions, 13 of
   them under load. The cause was not found; a server that needed over 20 s to start is likely.

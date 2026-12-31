@@ -86,6 +86,7 @@ ctest --test-dir build-release -R token_bucket_test --output-on-failure     # by
 make demo                           # the whole system, ~3 min; ARGS=--quick for ~1 min
 docker compose up --build --wait    # the same system in containers; then: docker compose run --rm traffic
 scripts/compose_smoke.sh            # checks it from outside, ~2 min; needs ports 8088 and 9100 free
+scripts/fetch_data.sh               # recordings from the GitHub release into data/raw, only if it is missing
 make train                          # tune and train models/ from the recordings in data/raw (data/README.md), ~2 min
 
 # Python tests, ~1.5 min. They need Redis on 6390 and build-release/riskgate_gateway (or RISKGATE_BUILD_DIR).

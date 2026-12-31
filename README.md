@@ -69,7 +69,7 @@ Measured with generated traffic, against pass marks published beforehand. Two of
 | [Evaluation results](docs/riskgate/RESULTS.md) and [plan](docs/riskgate/EVALUATION_PLAN.md) | Detection quality against conventional limits and rules |
 | [Performance and failures](docs/riskgate/PERFORMANCE.md) | Load tests and failure tests |
 | [Limitations](docs/riskgate/LIMITATIONS.md) | Read this before using it for anything real |
-| [Model card](docs/riskgate/MODEL_CARD.md), [data](data/README.md) | The model, its training data and how to repeat the training (`make train`) |
+| [Model card](docs/riskgate/MODEL_CARD.md), [data](data/README.md) | The model, its training data and how to repeat the training (`scripts/fetch_data.sh`, then `make train`) |
 
 ---
 
@@ -416,7 +416,7 @@ rate-limiter/
 ├── gateway/                            # RiskGate C++ gateway: include, src, lua, tests
 ├── riskgate/                           # RiskGate Python package: features, risk service, training, demo
 ├── models/                             # Trained models and rules, with metadata
-├── data/                               # Manifests of the recordings; the recordings are not in Git
+├── data/                               # Manifests of the recordings; scripts/fetch_data.sh gets the recordings
 ├── results/                            # Measured results behind the documents
 ├── tests_py/                           # Python unit and integration tests
 ├── compose.yaml, docker/               # The whole system in containers
