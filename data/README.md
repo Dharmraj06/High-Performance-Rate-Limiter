@@ -9,7 +9,7 @@
 All traffic is generated; there is no personal data. The design is described in `docs/riskgate/EVALUATION_PLAN.md`.
 
 **Getting the recordings:** they are attached to the release
-[`riskgate-v1.0`](https://github.com/Dharmraj06/High-Performance-Rate-Limiter/releases/tag/riskgate-v1.0) (121 MB). This
+[`riskgate-v1.0`](https://github.com/Dharmraj06/RiskGate/releases/tag/riskgate-v1.0) (121 MB). This
 downloads them into `raw/` and checks them. After that, `make train` gives the committed models again.
 
 ```bash

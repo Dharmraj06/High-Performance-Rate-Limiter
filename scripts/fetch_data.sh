@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-URL=https://github.com/Dharmraj06/High-Performance-Rate-Limiter/releases/download/riskgate-v1.0/riskgate-recordings.tar
+URL=https://github.com/Dharmraj06/RiskGate/releases/download/riskgate-v1.0/riskgate-recordings.tar
 SHA256=bc31cb80efb9e15623b62a3b8a890b11488204266b6a535e5cba196fe050e920
 ARCHIVE=.scratch/riskgate-recordings.tar
 

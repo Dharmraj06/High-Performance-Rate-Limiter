@@ -1,21 +1,14 @@
-# High-Performance C++ Rate Limiter and RiskGate
+# RiskGate
 
-> High-throughput multi-algorithm rate limiting engine in modern C++ with 64-shard in-memory concurrency and distributed Redis-backed rate limiting, extended by **RiskGate**: behaviour-based API abuse detection with adaptive rate limiting.
+> Behaviour-based API abuse detection with adaptive rate limiting: a C++ gateway in front of your API, and a Python service that recognises abusive clients. Built on a high-performance C++ rate limiter, which is [part of this repository](#the-original-rate-limiter).
 
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-00599C?logo=cplusplus)](https://en.cppreference.com/w/cpp/23)
 [![CMake](https://img.shields.io/badge/CMake-3.20+-064F8C?logo=cmake)](https://cmake.org/)
 [![Redis](https://img.shields.io/badge/Redis-6.0+-DC382D?logo=redis&logoColor=white)](https://redis.io/)
 [![Google Benchmark](https://img.shields.io/badge/Google_Benchmark-v1.8.3-4285F4)](https://github.com/google/benchmark)
-[![CI](https://github.com/Dharmraj06/High-Performance-Rate-Limiter/actions/workflows/ci.yml/badge.svg)](https://github.com/Dharmraj06/High-Performance-Rate-Limiter/actions/workflows/ci.yml)
+[![CI](https://github.com/Dharmraj06/RiskGate/actions/workflows/ci.yml/badge.svg)](https://github.com/Dharmraj06/RiskGate/actions/workflows/ci.yml)
 
-| Part | What it is | Start here |
-|---|---|---|
-| **RiskGate** | A gateway in front of an API that recognises abusive clients by their behaviour and slows down only them | [Below](#riskgate) |
-| **Rate limiter** | The library underneath: four in-memory algorithms and a Redis token bucket | [Project at a Glance](#project-at-a-glance) |
-
----
-
-## RiskGate
+## What it does
 
 An ordinary rate limit does not notice an attacker who stays below it. RiskGate also looks at *how* a client behaves:
 
@@ -33,7 +26,7 @@ flowchart LR
   P -.->|tiers| R
 ```
 
-### Try it
+## Try it
 
 With Docker (tested with Compose 2.38 and 5.6). The first build takes several minutes:
 
@@ -50,7 +43,7 @@ scripts/setup.sh                       # Python packages into .venv, no sudo
 make demo                              # about 3 minutes; ARGS=--quick for about 1
 ```
 
-### Results
+## Results
 
 Measured with generated traffic, against pass marks published beforehand. Two of three were missed:
 
@@ -60,7 +53,7 @@ Measured with generated traffic, against pass marks published beforehand. Two of
 | Does it reduce abuse at almost no cost to legitimate clients? | **No.** 80% less abuse got through than with conventional limits, but 0.66 percentage points more legitimate requests were refused; 0.5 were allowed. An app with many dead links pays almost all of it |
 | Is the added latency small? | **Yes:** about 0.02 ms on the median and at most 1.4 ms on p99, at half load on shared machines |
 
-### Documentation
+## Documentation
 
 | | |
 |---|---|
@@ -73,7 +66,11 @@ Measured with generated traffic, against pass marks published beforehand. Two of
 
 ---
 
-## Project at a Glance
+## The original rate limiter
+
+RiskGate grew out of this library: four in-memory algorithms and a Redis token bucket in C++23. The gateway uses its token bucket when Redis fails. The library also works on its own.
+
+### Project at a Glance
 
 | Attribute | Specification |
 |---|---|
@@ -87,7 +84,7 @@ Measured with generated traffic, against pass marks published beforehand. Two of
 
 ---
 
-## Key Features
+### Key Features
 
 | Feature | Description |
 |---|---|
@@ -101,7 +98,7 @@ Measured with generated traffic, against pass marks published beforehand. Two of
 
 ---
 
-## High-Level Architecture
+### High-Level Architecture
 
 ```mermaid
 flowchart TD
@@ -138,7 +135,7 @@ flowchart TD
 
 ---
 
-## Algorithm Comparison
+### Algorithm Comparison
 
 | Algorithm | Accuracy | Time Complexity | Memory Complexity | Best Use Case |
 |---|---|---|---|---|
@@ -150,9 +147,9 @@ flowchart TD
 
 ---
 
-## Concurrency Design
+### Concurrency Design
 
-### Problem: Global Mutex Contention (Before)
+#### Problem: Global Mutex Contention (Before)
 
 ```mermaid
 flowchart LR
@@ -165,7 +162,7 @@ flowchart LR
 
 ---
 
-### Solution: 64-Shard Partitioning (After)
+#### Solution: 64-Shard Partitioning (After)
 
 ```mermaid
 flowchart LR
@@ -185,7 +182,7 @@ flowchart LR
 
 ---
 
-## Client State Lifecycle
+### Client State Lifecycle
 
 ```mermaid
 flowchart TD
@@ -212,7 +209,7 @@ flowchart TD
 
 ---
 
-## Distributed Redis Token Bucket
+### Distributed Redis Token Bucket
 
 ```mermaid
 flowchart TD
@@ -236,7 +233,7 @@ Fields: tokens, last_refill"]
     LuaScript --> Storage
 ```
 
-### Request Execution Flow:
+#### Request Execution Flow:
 1. **Request Dispatch**: Application passes `clientId` to `redisTokenBucketLimiter.allow(clientId)`.
 2. **Server-Side Lua**: Script executes atomically within Redis; no concurrent script can interleave.
 3. **Unified Clock**: Queries `redis.call('TIME')` directly on Redis to prevent client-side clock drift.
@@ -248,11 +245,11 @@ Fields: tokens, last_refill"]
 
 ---
 
-## Benchmark Results
+### Benchmark Results
 
 > **Note:** These numbers were recorded on a development computer whose clock was later found to be unreliable. They have not been measured again, so treat them as approximate.
 
-### Performance Snapshot (Release Build, -O3)
+#### Performance Snapshot (Release Build, -O3)
 
 | Algorithm | Backend | Total Operations | Throughput | Avg Latency |
 |---|---|---:|---:|---:|
@@ -266,7 +263,7 @@ Fields: tokens, last_refill"]
 
 ---
 
-## Performance Summary
+### Performance Summary
 
 - **Fastest Multi-Client Implementation**: Fixed Window achieves **31.74M ops/sec** with **31.5 ns** average latency in the multi-client benchmark.
 - **Lock Contention Significantly Reduced**: 64-shard architecture allows threads serving different clients to execute concurrently without contending on a shared lock.
@@ -421,14 +418,14 @@ rate-limiter/
 ├── tests_py/                           # Python unit and integration tests
 ├── compose.yaml, docker/               # The whole system in containers
 ├── scripts/                            # Setup, local Redis, clock check, Compose check
-├── website/                            # Benchmark website, independent of the C++ code
+├── website/                            # Project website, independent of the C++ code
 └── docs/riskgate/                      # RiskGate documentation
 ```
 
 ---
 
-## Live Demo
+## Website
 
-An interactive benchmark visualization and project overview is available at:
+An overview of RiskGate, the original rate limiter and its benchmarks:
 
 **[https://high-performance-rate-limiter.vercel.app/](https://high-performance-rate-limiter.vercel.app/)**
