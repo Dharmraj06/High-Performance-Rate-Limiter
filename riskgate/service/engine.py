@@ -1,5 +1,6 @@
 """Client windows, scores and tiers in memory. No Redis, threads or clocks."""
 
+import logging
 from collections import OrderedDict
 from dataclasses import dataclass, field
 
@@ -9,6 +10,8 @@ from riskgate.events import Event
 from riskgate.features import MIN_REQUESTS, ClientWindow
 from riskgate.policy import ClientState, Policy, Tier
 from riskgate.scorers import Scorer
+
+log = logging.getLogger("riskgate")
 
 
 @dataclass(frozen=True)
@@ -44,6 +47,7 @@ class Engine:
         self._max_clients = max_clients
         self._clients: OrderedDict[str, _Client] = OrderedDict()  # least recently active first
         self.evicted = 0
+        self.failed = 0  # clients whose window had to be discarded because of an error
 
     def __len__(self) -> int:
         return len(self._clients)
@@ -73,7 +77,15 @@ class Engine:
         scored: list[tuple[str, _Client]] = []
         rows: list[list[float]] = []
         for address, client in list(self._clients.items()):
-            values = client.window.features(now_ms)
+            try:
+                values = client.window.features(now_ms)
+            except Exception:
+                # A defect that one client triggers must not end the protection
+                # from all others. It keeps its tier and collects new evidence.
+                log.exception("Could not evaluate %s: its window is discarded", address)
+                self.failed += 1
+                client.window = ClientWindow(client.window.total_requests)
+                continue
             if client.window.requests >= MIN_REQUESTS:
                 scored.append((address, client))
                 rows.append(values)

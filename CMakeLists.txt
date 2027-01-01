@@ -180,6 +180,7 @@ target_compile_options(riskgate_core PRIVATE -Wall -Wextra)
 add_executable(riskgate_gateway
     gateway/src/main.cpp
     gateway/src/gatewayServer.cpp
+    gateway/src/boundedServer.cpp
 )
 
 target_include_directories(riskgate_gateway SYSTEM PRIVATE external)

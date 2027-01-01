@@ -1,5 +1,6 @@
 #include "config.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <sstream>
@@ -130,6 +131,9 @@ Config loadConfig(const EnvLookup &env)
     read.integer("UPSTREAM_PORT", 1, 65535, config.upstreamPort);
     read.integer("UPSTREAM_TIMEOUT_MS", 10, 600000, config.upstreamTimeoutMs);
     read.integer("WORKER_THREADS", 1, 1024, config.workerThreads);
+    read.integer("REQUEST_TIMEOUT_MS", 100, 600000, config.requestTimeoutMs);
+    config.maxConnectionsPerClient = std::max(1, config.workerThreads / 2);
+    read.integer("MAX_CONNECTIONS_PER_CLIENT", 1, 1000000, config.maxConnectionsPerClient);
 
     if (const char *value = env("TRUSTED_PROXIES"))
     {

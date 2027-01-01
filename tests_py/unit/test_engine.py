@@ -3,7 +3,7 @@ import time
 import numpy as np
 
 from riskgate.events import EVENT_FIELDS, id_milliseconds, parse_event
-from riskgate.features import FEATURE_NAMES
+from riskgate.features import FEATURE_NAMES, ClientWindow
 from riskgate.policy import Policy, Tier
 from riskgate.scorers import RulesScorer
 from riskgate.service.engine import Engine
@@ -78,6 +78,21 @@ def test_restored_tier_continues_and_is_released_after_silence():
     engine.restore_tier("10.9.9.9", Tier.RESTRICT, now)  # unknown client: ignored
     assert engine.tick(now).clients["10.0.0.1"].tier == Tier.RESTRICT
     assert engine.tick(now + 700_000).clients == {} and len(engine) == 0  # quiet clients are forgotten
+
+
+def test_an_error_in_one_client_does_not_affect_others(monkeypatch):
+    engine = Engine(RULES, POLICY)
+    for e in events(30) + events(30, ip="10.0.0.2"):
+        engine.add(e)
+    broken = engine._clients["10.0.0.1"].window
+    monkeypatch.setattr(ClientWindow, "features", lambda self, now, original=ClientWindow.features:
+                        1 / 0 if self is broken else original(self, now))
+    now = 1_800_000_003_000
+    assert list(engine.tick(now).clients) == ["10.0.0.2"] and engine.failed == 1
+    # The client collects new evidence and is scored again.
+    for e in events(30, start_ms=now):
+        engine.add(e)
+    assert set(engine.tick(now + 3000).clients) == {"10.0.0.1", "10.0.0.2"} and engine.failed == 1
 
 
 def test_client_limit():

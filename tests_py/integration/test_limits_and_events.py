@@ -83,6 +83,19 @@ def test_login_limit(limited):
     client.close()
 
 
+@pytest.mark.parametrize("target", ["/LOGIN", "/./login", "/x/../login", "/%6Cogin", "/login%00", "/login;v=1",
+                                    "http://a/login"])
+def test_login_limit_covers_other_spellings(limited, redis, target):
+    client = limited.client()
+    ip = support.new_ip()
+    replies = [client.send("POST", target, b"x", {"X-Forwarded-For": ip}) for _ in range(5)]
+    client.close()
+    assert [r.status for r in replies] == [200] * 3 + [429] * 2
+    assert replies[0].json()["target"] == target  # the API still gets what was sent
+    events = events_of(redis, [r.headers["X-Request-Id"] for r in replies])
+    assert {e["tpl"] for e in events.values()} == {"/login"}  # so the risk service sees logins too
+
+
 def test_event_contents(limited, redis):
     client = limited.client()
     ip = support.new_ip()

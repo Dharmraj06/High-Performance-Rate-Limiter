@@ -58,6 +58,24 @@ void testPaths()
     CHECK_EQUAL(describePath("/" + std::string(5000, 'x')).tpl.size(), std::size_t(128));
 }
 
+void testLoginKeys()
+{
+    for (const std::string &same :
+         {std::string("/login"), std::string("/login/"), std::string("//login"), std::string("/./login"),
+          std::string("/x/../login"), std::string("/../login"), std::string("/LOGIN"), std::string("/Login;v=1"),
+          std::string("/login\0", 7), std::string("/login\0.js", 10), std::string("/login "), std::string("\\login"),
+          std::string("http://a/login"), std::string("HTTPS://a:80/x/../login")})
+    {
+        CHECK_EQUAL(loginKey(same), "/login");
+    }
+    for (const char *other : {"/", "", "/login/help", "/a/login", "/logins", "/login/..", "http://login", "/login.html"})
+    {
+        CHECK(loginKey(other) != "/login");
+    }
+    CHECK_EQUAL(loginKey("/Users/7/login"), "/users/{id}/login"); // LOGIN_PATH may be a template
+    CHECK_EQUAL(loginKey("/Users/{id}/login"), "/users/{id}/login");
+}
+
 void testClientKeys()
 {
     CHECK_EQUAL(clientKey("10.20.0.17"), "10.20.0.17");
@@ -78,6 +96,10 @@ void testConfig()
     CHECK_EQUAL(defaults.throttle.rate, 0.75);
     CHECK(defaults.trustedProxies.empty());
     CHECK(defaults.mode == Mode::Adaptive);
+    CHECK_EQUAL(defaults.maxConnectionsPerClient, 32);
+    CHECK_EQUAL(configFrom({{"WORKER_THREADS", "16"}}).maxConnectionsPerClient, 8);
+    CHECK_EQUAL(configFrom({{"WORKER_THREADS", "1"}}).maxConnectionsPerClient, 1);
+    CHECK_EQUAL(configFrom({{"MAX_CONNECTIONS_PER_CLIENT", "5"}}).maxConnectionsPerClient, 5);
 
     const Config custom = configFrom({{"BASE_RATE", "8"},
                                       {"BASE_CAPACITY", "30"},
@@ -108,6 +130,7 @@ void testConfig()
 int main()
 {
     testPaths();
+    testLoginKeys();
     testClientKeys();
     testConfig();
     return testResult("gateway unit test");

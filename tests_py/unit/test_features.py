@@ -140,6 +140,35 @@ def test_clock_stepping_back():
     assert window_of(log).requests == len(log)
 
 
+def test_only_untracked_requests_remain():
+    """A scan that stops: the tracked templates leave the window before the others."""
+    log = [event(i / 3, f"/missing/{i}", status=404) for i in range(MAX_TEMPLATES + 44)]
+    window = window_of(log)
+    for at in range(100, 720, 2):
+        values = dict(zip(FEATURE_NAMES, window.features(T0 + at * 1000)))
+        assert all(math.isfinite(value) for value in values.values())
+        if window.requests and not window._templates:
+            break
+    else:
+        pytest.fail("the case was not reached")
+    assert values["template_diversity_600"] == values["top_template_share_600"] == values["template_entropy_600"] == 0
+    assert values["not_found_ratio_600"] > 0.5  # still visible
+
+
+def test_only_untracked_paths_remain():
+    log = [event(0, path=f"/{i}") for i in range(MAX_PATHS)] + [event(30, path="/new")]
+    values = features(log, at=605)
+    assert values["path_diversity_600"] == 0 and values["template_diversity_600"] == 1
+
+
+def test_late_event_in_an_older_slot():
+    """The same path in two slots, of which the newer was seen first."""
+    window = window_of([event(11), event(9), event(300, "/other")])
+    values = dict(zip(FEATURE_NAMES, window.features(T0 + 620_000)))  # both slots expire at once
+    assert window.requests == 1
+    assert values["path_diversity_600"] == values["template_diversity_600"] == 1
+
+
 def test_memory_is_bounded():
     window = window_of(event(i / 100, f"/scan{i}") for i in range(MAX_PATHS + 2000))
     assert len(window._templates) == MAX_TEMPLATES

@@ -109,7 +109,8 @@ def test_tiers_and_live_features(redis, prefix, model):
         assert overview["scored"] == 2 and overview["clients"][0]["client"] == "10.0.0.1"
 
         redis.xadd(f"{prefix}events", {"unexpected": "fields"})
-        support.wait_for(lambda: s.metric("events_malformed_total") == 1, message="the malformed event")
+        redis.xadd(f"{prefix}events", {"unexpected": b"\xff"})  # not UTF-8
+        support.wait_for(lambda: s.metric("events_malformed_total") == 2, message="the malformed events")
         assert s.ready() and s.metric("tier_changes_total") == 2
 
 
@@ -211,6 +212,38 @@ def test_lag_guard(redis, prefix, monkeypatch):
     loop._position = add_event(1)
     loop._update_lag()
     assert loop.caught_up
+
+
+def test_a_scan_that_stops_does_not_end_the_service(redis, prefix, model):
+    """300 missing paths over 100 s, long enough ago that only the last ones are in the window."""
+    now = time.time() * 1000
+    with redis.pipeline(transaction=False) as pipe:
+        for i in range(300):
+            pipe.xadd(f"{prefix}events", dict(zip(EVENT_FIELDS, (
+                f"r{i}", round(now - 680_000 + i * 333), "10.0.0.9", "GET", f"/missing/{i}", f"{i:x}", "", "404",
+                "allow", "NORMAL", 900))))
+        pipe.execute()
+    with service(prefix, model) as s:
+        support.wait_for(s.ready, message="readiness")
+        assert s.get("/clients/10.0.0.9")[0] == 200 or s.metric("ticks_total") == 0
+        ticks = s.metric("ticks_total")
+        support.wait_for(lambda: s.metric("ticks_total") > ticks + 5, message="further ticks")
+        assert s.get("/clients/10.0.0.9")[1]["features"]["template_diversity_600"] == 0
+        assert s.ready() and s.metric("clients_failed_total") == 0
+        tighten(redis, prefix, "10.0.0.1")  # the others are still protected
+
+
+def test_unexpected_error_ends_the_process(redis, prefix, model):
+    """Otherwise it would keep running without protecting anybody."""
+    code = ("import riskgate.service.engine as e, riskgate.service.__main__ as m\n"
+            "def tick(self, now): raise KeyError('unexpected')\n"
+            "e.Engine.tick = tick\n"
+            "m.main()")
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=30, cwd=support.ROOT,
+                            env={**os.environ, "RISK_PORT": str(support.free_port()), "REDIS_PREFIX": prefix,
+                                 "REDIS_PORT": str(support.REDIS_PORT), "MODEL_DIR": str(model), **FAST})
+    assert result.returncode == 1
+    assert "KeyError: 'unexpected'" in result.stderr and "no longer maintained" in result.stderr
 
 
 def test_no_ticks_while_behind(redis, prefix, monkeypatch):

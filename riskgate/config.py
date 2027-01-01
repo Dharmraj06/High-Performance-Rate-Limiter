@@ -26,4 +26,5 @@ def connect_redis(port: int | None = None, timeout: float = 10) -> redis.Redis:
         socket_connect_timeout=2,
         socket_timeout=timeout,
         decode_responses=True,
+        encoding_errors="replace",  # one entry with damaged text must not stop the reader
     )

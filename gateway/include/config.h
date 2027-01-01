@@ -27,8 +27,10 @@ struct Config
     int listenPort = 8088;
     std::string upstreamHost = "127.0.0.1";
     int upstreamPort = 9000;
-    int upstreamTimeoutMs = 5000;
+    int upstreamTimeoutMs = 5000; // for the complete response
     int workerThreads = 64;
+    int requestTimeoutMs = 15000;     // for the client to send a complete request
+    int maxConnectionsPerClient = 32; // default: half of the worker threads; trusted proxies are exempt
     std::vector<std::string> trustedProxies; // exact addresses allowed to set X-Forwarded-For
 
     Mode mode = Mode::Adaptive;

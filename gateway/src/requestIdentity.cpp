@@ -1,9 +1,12 @@
 #include "requestIdentity.h"
 
+#include <algorithm>
 #include <arpa/inet.h>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <sstream>
+#include <vector>
 
 namespace riskgate
 {
@@ -129,6 +132,54 @@ RouteInfo describePath(const std::string &path)
     }
     info.pathHash = hashPath(canonical);
     return info;
+}
+
+std::string loginKey(const std::string &path)
+{
+    std::string text = path;
+    for (char &c : text)
+    {
+        c = c == '\\' ? '/' : (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+    }
+    for (const char *scheme : {"http://", "https://"})
+    {
+        if (text.starts_with(scheme))
+        {
+            const std::size_t slash = text.find('/', std::strlen(scheme));
+            text = slash == std::string::npos ? "/" : text.substr(slash);
+            break;
+        }
+    }
+
+    std::vector<std::string> segments;
+    std::istringstream parts(text);
+    std::string segment;
+    while (std::getline(parts, segment, '/'))
+    {
+        // Everything from a path parameter or control character on is dropped.
+        const auto end = std::find_if(segment.begin(), segment.end(),
+                                      [](unsigned char c) { return c == ';' || c < ' ' || c == 127; });
+        segment.erase(end, segment.end());
+        segment.erase(segment.find_last_not_of(' ') + 1);
+        if (segment == "..")
+        {
+            if (!segments.empty())
+            {
+                segments.pop_back();
+            }
+        }
+        else if (!segment.empty() && segment != ".")
+        {
+            segments.push_back(segment);
+        }
+    }
+
+    std::string normal;
+    for (const std::string &s : segments)
+    {
+        normal += '/' + s;
+    }
+    return describePath(normal).tpl;
 }
 
 std::string clientKey(const std::string &address)

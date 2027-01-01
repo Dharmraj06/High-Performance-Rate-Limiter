@@ -56,8 +56,8 @@ class _Slot:
 
 
 class ClientWindow:
-    def __init__(self):
-        self.total_requests = 0  # since the client appeared; never decreases
+    def __init__(self, total_requests: int = 0):
+        self.total_requests = total_requests  # since the client appeared; never decreases
         self._clear()
 
     def _clear(self):
@@ -79,7 +79,9 @@ class ClientWindow:
         if slot <= self._newest:
             return
         self._newest = slot
-        for index in [i for i in self._slots if i <= slot - LONG_SLOTS]:
+        # Oldest first: events can arrive out of order, and a path is forgotten
+        # together with the newest slot that contains it.
+        for index in sorted(i for i in self._slots if i <= slot - LONG_SLOTS):
             old = self._slots.pop(index)
             self._totals.subtract(old.counts)
             for template, count in old.templates.items():
@@ -176,7 +178,10 @@ class ClientWindow:
             variance = max(0.0, total["gap_squares"] / total["gaps"] - mean * mean)
             variation = min(MAX_CV, math.sqrt(variance) / mean)
 
+        # Both can be 0 although there are requests: those over MAX_TEMPLATES or
+        # MAX_PATHS are not tracked, and can outlive the tracked ones.
         template_requests = total["template_requests"]
+        path_requests = total["path_requests"]
         shares = [count / template_requests for count in self._templates.values()]
         admitted = total["admitted"] + SMOOTHING
 
@@ -186,10 +191,10 @@ class ClientWindow:
             math.log(largest_slot * observed_slots / n),
             len(self._slots) / observed_slots,
             variation,
-            len(self._templates) / template_requests,
-            len(self._path_slot) / total["path_requests"],
+            len(self._templates) / template_requests if template_requests else 0.0,
+            len(self._path_slot) / path_requests if path_requests else 0.0,
             max(0.0, -sum(share * math.log2(share) for share in sorted(shares))),
-            max(shares),
+            max(shares, default=0.0),
             total["sequential"] / (total["id_pairs"] + SMOOTHING),
             total["auth_fail"] / admitted,
             total["not_found"] / admitted,

@@ -30,6 +30,7 @@ constexpr const char *json = "application/json";
 struct RequestContext
 {
     bool active = false;
+    bool bodyIsIntact = false; // read completely, or not at all so that httplib can skip it
     Clock::time_point start;
     Event event;
 };
@@ -48,11 +49,14 @@ bool equalsIgnoreCase(const std::string &a, const std::string &b)
     return httplib::detail::case_ignore::equal(a, b);
 }
 
-// Headers that concern one connection only, or that the gateway sets itself.
+// Headers that concern one connection only, that the gateway sets itself, or in
+// which a client could claim another address (see also X-Forwarded-For below).
 bool isRequestHeaderForwarded(const std::string &name)
 {
     for (const char *skipped : {"Connection", "Keep-Alive", "Proxy-Connection", "Transfer-Encoding", "TE", "Trailer",
-                                "Upgrade", "Content-Length", "Expect", "X-Forwarded-For", "Range", "If-Range"})
+                                "Upgrade", "Content-Length", "Expect", "X-Forwarded-For", "Range", "If-Range",
+                                "Forwarded", "X-Real-IP", "X-Client-IP", "X-Cluster-Client-IP", "True-Client-IP",
+                                "CF-Connecting-IP", "X-Original-Forwarded-For"})
     {
         if (equalsIgnoreCase(name, skipped))
         {
@@ -90,11 +94,11 @@ bool isLoopback(const std::string &address)
 } // namespace
 
 GatewayServer::GatewayServer(const Config &config)
-    : config_(config), limiter_(config), publisher_(config), requestIdPrefix_(randomHex())
+    : config_(config), loginKey_(loginKey(config.loginPath)), loginTemplate_(describePath(config.loginPath).tpl),
+      limiter_(config), publisher_(config), server_(config), requestIdPrefix_(randomHex())
 {
     const std::size_t threads = static_cast<std::size_t>(config_.workerThreads);
     server_.new_task_queue = [threads] { return new httplib::ThreadPool(threads, threads); };
-    server_.set_trusted_proxies(config_.trustedProxies);
     server_.set_keep_alive_timeout(keepAliveSeconds);
     server_.set_keep_alive_max_count(1000000);
     server_.set_payload_max_length(maxBodyBytes);
@@ -112,9 +116,11 @@ GatewayServer::GatewayServer(const Config &config)
     server_.Options(anyPath, forwardHandler);
 
     // httplib asks clients to disconnect after every 4xx and 5xx. Here those are
-    // ordinary answers, and a new connection for each would distort latency.
+    // ordinary answers, and a new connection for each would distort latency. If
+    // a body was read only in part, the rest could pass for another request.
     server_.set_post_routing_handler([](const Request &req, Response &res) {
-        if (context.active && res.status != httplib::StatusCode::PayloadTooLarge_413 &&
+        if (context.active && context.bodyIsIntact && !httplib::detail::is_websocket_upgrade(req) &&
+            res.status != httplib::StatusCode::PayloadTooLarge_413 &&
             !equalsIgnoreCase(req.get_header_value("Connection"), "close") && req.version != "HTTP/1.0")
         {
             res.headers.erase("Connection");
@@ -165,6 +171,7 @@ HandlerResponse GatewayServer::beforeRouting(const Request &req, Response &res)
     }
 
     context.active = true;
+    context.bodyIsIntact = false;
     context.start = Clock::now();
     Event &event = context.event;
     event = Event{};
@@ -175,11 +182,17 @@ HandlerResponse GatewayServer::beforeRouting(const Request &req, Response &res)
     event.client = clientKey(req.remote_addr);
     event.method = req.method;
     RouteInfo route = describePath(req.path);
-    const bool isLogin = req.method == "POST" && route.tpl == config_.loginPath;
-    event.tpl = std::move(route.tpl);
+    const bool isLogin = req.method == "POST" && loginKey(req.path) == loginKey_;
+    event.tpl = isLogin ? loginTemplate_ : std::move(route.tpl);
     event.pathHash = std::move(route.pathHash);
     event.objectId = std::move(route.objectId);
     res.set_header("X-Request-Id", event.requestId);
+
+    const auto refuse = [&res](int status, const char *code) {
+        context.bodyIsIntact = true;
+        setError(res, status, code);
+        return HandlerResponse::Handled;
+    };
 
     if (config_.mode != Mode::Passthrough)
     {
@@ -191,32 +204,35 @@ HandlerResponse GatewayServer::beforeRouting(const Request &req, Response &res)
         {
             refused_[static_cast<int>(decision.tier)]++;
             res.set_header("Retry-After", std::to_string(std::max(1, decision.retryAfter)));
-            setError(res, 429, "rate_limited");
-            return HandlerResponse::Handled;
+            return refuse(429, "rate_limited");
         }
     }
     allowed_++;
 
+    if (!hasValidLength(req))
+    {
+        setError(res, 400, "invalid_content_length"); // and the connection is closed
+        return HandlerResponse::Handled;
+    }
     if (req.has_header("Upgrade") && equalsIgnoreCase(req.get_header_value("Upgrade"), "websocket"))
     {
-        setError(res, 501, "websocket_not_supported");
-        return HandlerResponse::Handled;
+        return refuse(501, "websocket_not_supported");
     }
     if (req.path.size() > maxPathLength)
     {
-        setError(res, 414, "path_too_long");
-        return HandlerResponse::Handled;
+        return refuse(414, "path_too_long");
     }
     if (req.is_multipart_form_data())
     {
-        setError(res, 415, "multipart_not_supported");
-        return HandlerResponse::Handled;
+        return refuse(415, "multipart_not_supported");
     }
     return HandlerResponse::Unhandled;
 }
 
 void GatewayServer::forward(const Request &req, Response &res)
 {
+    context.bodyIsIntact = true;
+
     // One upstream connection per worker thread, kept open between requests.
     thread_local std::unique_ptr<httplib::Client> upstream;
     if (!upstream)
@@ -226,6 +242,7 @@ void GatewayServer::forward(const Request &req, Response &res)
         upstream->set_connection_timeout(timeout);
         upstream->set_read_timeout(timeout);
         upstream->set_write_timeout(timeout);
+        upstream->set_max_timeout(timeout); // in total; the read timeout starts again with every byte
         upstream->set_keep_alive(true);
         upstream->set_tcp_nodelay(true);
         upstream->set_path_encode(false); // the target is sent exactly as received
@@ -249,6 +266,7 @@ void GatewayServer::forward(const Request &req, Response &res)
     const bool isHead = req.method == "HEAD";
     const bool mayRepeat = isHead || req.method == "GET";
     auto started = Clock::now();
+    out.start_time_ = started; // set_max_timeout() counts from here
     auto result = upstream->send(out);
     auto timedOut = [&] {
         return result.error() == httplib::Error::Timeout || result.error() == httplib::Error::ConnectionTimeout ||
@@ -258,6 +276,7 @@ void GatewayServer::forward(const Request &req, Response &res)
     {
         // The upstream may have closed the idle connection just as it was used.
         started = Clock::now();
+        out.start_time_ = started;
         result = upstream->send(out);
     }
 
@@ -307,6 +326,8 @@ std::string GatewayServer::metrics() const
         out << "gateway_requests_refused_total{tier=\"" << tierName(tier) << "\"} "
             << refused_[static_cast<int>(tier)] << '\n';
     }
+    line("gateway_connections_refused_total", "counter", "Connections over the limit per address, answered with 503");
+    out << "gateway_connections_refused_total " << server_.refusedConnections() << '\n';
     line("gateway_limiter_fallback_total", "counter", "Decisions made by the in-memory fallback");
     out << "gateway_limiter_fallback_total " << limiter_.fallbackCount() << '\n';
     line("gateway_redis_errors_total", "counter", "Failed limiter calls to Redis");

@@ -57,6 +57,17 @@ class Settings:
         return settings
 
 
+def _exit() -> None:
+    """Ends the process, so that it can be restarted and replays the stream.
+
+    Without its loop the service would keep answering but protect nobody. All
+    state is in memory and in Redis, so there is nothing to save.
+    """
+    log.critical("Stopping, because tiers are no longer maintained")
+    logging.shutdown()
+    os._exit(1)
+
+
 def create_app(settings: Settings) -> FastAPI:
     model = loop = None
     model_error = None
@@ -64,7 +75,7 @@ def create_app(settings: Settings) -> FastAPI:
         model = load_model(settings.model_dir)
         policy = Policy(model.throttle_at, model.restrict_at, settings.release_seconds, settings.tier_ttl_seconds)
         loop = RiskLoop(connect_redis(timeout=2), Engine(model.scorer, policy), policy,
-                        tick_seconds=settings.tick_seconds, write_tiers=settings.write_tiers)
+                        tick_seconds=settings.tick_seconds, write_tiers=settings.write_tiers, on_failure=_exit)
     except ModelError as error:
         # Keep running so that the reason can be seen, but never write a tier.
         model_error = str(error)
@@ -137,6 +148,8 @@ def create_app(settings: Settings) -> FastAPI:
                 *((f'{{tier="{tier.name}"}}', tiers[tier]) for tier in Tier))
             add("clients_evicted_total", "counter", "Clients forgotten because there were too many",
                 ("", loop.evicted))
+            add("clients_failed_total", "counter", "Clients that could not be evaluated because of an error",
+                ("", loop.failed))
             add("tier_changes_total", "counter", "Tier changes", ("", stats.tier_changes))
             add("redis_errors_total", "counter", "Failed Redis operations", ("", stats.redis_errors))
         return Response("\n".join(lines).replace(" inf", " +Inf") + "\n", media_type="text/plain; version=0.0.4")

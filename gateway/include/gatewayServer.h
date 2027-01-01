@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 
+#include "boundedServer.h"
 #include "config.h"
 #include "eventPublisher.h"
 #include "httplib.h"
@@ -35,9 +36,11 @@ private:
     std::string metrics() const;
 
     const Config config_;
+    const std::string loginKey_;
+    const std::string loginTemplate_;
     RiskLimiter limiter_;
     EventPublisher publisher_;
-    httplib::Server server_;
+    BoundedServer server_;
 
     const std::string requestIdPrefix_;
     std::atomic<std::uint64_t> requestCounter_{0};

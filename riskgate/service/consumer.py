@@ -4,6 +4,7 @@ import logging
 import math
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import redis
@@ -41,13 +42,14 @@ class RiskLoop(threading.Thread):
     """
 
     def __init__(self, client: redis.Redis, engine: Engine, policy: Policy, *, tick_seconds: float = 2,
-                 write_tiers: bool = True):
+                 write_tiers: bool = True, on_failure: Callable[[], None] | None = None):
         super().__init__(name="risk-loop", daemon=True)
         self._redis = client
         self._engine = engine
         self._ttl_ms = round(policy.tier_ttl_seconds * 1000)
         self._tick_seconds = tick_seconds
         self._write_tiers = write_tiers
+        self._on_failure = on_failure  # called if the loop ends because of an unexpected error
         self._stopping = threading.Event()
         self._position = ""  # ID of the last event read
         self._replayed = False
@@ -68,6 +70,10 @@ class RiskLoop(threading.Thread):
     def evicted(self) -> int:
         return self._engine.evicted
 
+    @property
+    def failed(self) -> int:
+        return self._engine.failed
+
     def tick_age(self) -> float:
         return math.inf if self._last_tick is None else time.monotonic() - self._last_tick
 
@@ -84,6 +90,14 @@ class RiskLoop(threading.Thread):
         return None
 
     def run(self) -> None:
+        try:
+            self._run()
+        except Exception:
+            log.exception("The background loop failed")
+            if self._on_failure:
+                self._on_failure()
+
+    def _run(self) -> None:
         while not self._stopping.is_set():
             try:
                 if not self._replayed:
