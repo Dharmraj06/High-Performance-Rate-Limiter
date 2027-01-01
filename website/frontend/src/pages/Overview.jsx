@@ -92,7 +92,7 @@ export default function Overview() {
             >
               A high-performance C++ rate limiter implementing four in-memory algorithms and a distributed
               Redis-backed engine. The project demonstrates how lock partitioning across 64 independent
-              shards eliminates global mutex contention and scales throughput with thread count. RiskGate's
+              shards lets threads serving different clients work at the same time. RiskGate's
               gateway uses its token bucket when Redis fails.
             </p>
           </div>

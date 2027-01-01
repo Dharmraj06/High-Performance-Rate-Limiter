@@ -1,11 +1,14 @@
 # RiskGate: failures and performance
 
-31 December 2026, phase 6. Results: [`results/load/`](../../results/load), one file per machine.
+31 December 2026, phase 6. Results: [`results/load/`](../../results/load), one file per machine. Measured before the
+[repairs of 1 January](RESULTS.md#changes-since-the-measurements); not repeated since.
 
 ## In short
 
 - **H3 is supported: the added latency is small.** At half of the maximum load, adaptive limiting with ML adds about
   0.02 ms to the median request and at most 1.4 ms to p99, compared with conventional limits. Allowed were 1 ms and 5 ms.
+- **Compared with no gateway at all**, it adds 0.12 to 0.17 ms to the median and 1.3 to 1.8 ms to p99. At 70% load these
+  are 0.43 to 0.47 ms and 2.3 to 2.8 ms.
 - **The gateway keeps serving** in every failure on the roadmap's list.
 - **These are numbers from shared machines**, on which the load generator also ran. They show what the gateway adds, not
   what it could reach on hardware of its own.
@@ -80,6 +83,10 @@ limit. Never compare it with the in-memory limiter benchmarks of this repository
 | Gateway | Release build, 64 threads. Redis 7 on the same machine |
 | API | Minimal C++ server with a 100-byte answer (`benchmarks/loadTestUpstream.cpp`) |
 
+**Waiting time is understated.** When all 48 connections are busy, the generator sends later than planned and does not
+count the delay. The slowest requests were therefore somewhat slower than shown, most of all at 70% load. H3 has a wide
+margin, so its answer is unlikely to change.
+
 **Not covered:** the base limit was raised so that every request was admitted, and the risk service only observed. Large
 bodies, slow APIs, networks between the parts, runs longer than 30 seconds and several gateways were not measured.
 
@@ -100,6 +107,9 @@ throughout; the risk service is a real process too. It must always be answered, 
 
 Tiers expire after 2 s in these tests instead of 60 s. That the normal 60 s are set is checked in `test_service.py`.
 Redis failures are simulated by a relay in front of it.
+
+`test_hostile_clients.py` attacks the gateway itself: slow requests, too many connections from one address, an API that
+never finishes its answer, second requests hidden in a first one, and forged addresses.
 
 ## Reproducing
 

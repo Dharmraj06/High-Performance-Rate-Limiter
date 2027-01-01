@@ -138,12 +138,15 @@ Limits of `redisTokenBucketLimiter` that rule it out for the RiskGate request pa
 
 **Implemented:** everything in the diagram below, plus traffic agents, recorder, simulator, training, demo and the evaluation (phase 5). Results: `docs/riskgate/RESULTS.md`. Neither H1 nor H2 was supported; do not present them more favourably. Failure tests and load tests: `docs/riskgate/PERFORMANCE.md` (H3 supported, on shared GitHub runners; say so with every number). All planned phases are done; what was checked for the release is in `ROADMAP.md`. Optional and not started: E7, X1.
 
-- **Frozen:** the files listed in `riskgate/evaluation/experiment.py` must equal the tags `agents-frozen-v1` and `model-frozen-v1`, or no evaluation data can be recorded. Never move these tags. Tests A and B have been opened, so an improved model needs new held-out behaviours, not these.
+- **Frozen:** the files listed in `riskgate/evaluation/experiment.py` must equal the tags `agents-frozen-v1` and `model-frozen-v1`, or no evaluation data can be recorded. Never move these tags. Since 1 January 2027 the gateway and the risk service differ from `model-frozen-v1` (audit repairs, approved by the owner), so the published results describe the tag, not the current code. Say so when quoting them.
+- **Rules against ML:** with a `client_error` condition, rules catch 95% of unseen abuse, ML 57.5% (`results/rules_check.json`, found after the tests). The documents recommend rules for unknown abuse; ML stays the default because it is what was measured live. Tests A and B have been opened, so an improved model needs new held-out behaviours, not these.
 - Timed recordings run on GitHub with `.github/workflows/record.yml`, standard runners only. `ci.yml` runs all tests and
   the Compose check on every push.
 - `compose.yaml` gives Redis and the shop fixed addresses, because the gateway's timeouts do not cover name lookups.
 
 - `gatewayServer.cpp` is the request path: `beforeRouting` identifies and limits, `forward` proxies, `afterResponse` queues the event. httplib runs these on one thread, which is why a `thread_local` context links them.
+- `boundedServer.cpp` subclasses httplib's server and copies its connection loop: total time per request, connections per address, all `X-Forwarded-For` lines, and closing after requests whose end is uncertain. Compare it with `process_and_close_socket()` after updating `external/httplib.h`.
+- An unexpected error in the risk loop ends the process on purpose (`_exit` in `service/app.py`), so that it is restarted. An error in one client's features only discards that client's window.
 - `riskLimiter.cpp` borrows a Redis connection per call. `gateway/lua/risk_token_bucket.lua` is compiled into the binary, so rebuild after editing it.
 - The event fields are defined twice and must match: `eventPublisher.cpp` and `riskgate/events.py`.
 - `features.py` is the only feature code. After changing a definition, increase `FEATURE_VERSION` and run `make train`; models trained with other definitions are refused.
@@ -202,5 +205,6 @@ Task list, acceptance criteria and order of work: `docs/riskgate/ROADMAP.md`. Pl
 | Problem | Consequence |
 |---|---|
 | **The clocks of the WSL2 machine are unreliable** (measured 30 Dec 2026): the wall clock jumped back about 2.5 s every ~27 s, and the steady clock ran about 9.4% fast | Redis `TIME`, event timestamps, latency and throughput are all affected. Run `scripts/check_clock.py` first, and record no dataset, benchmark or evaluation while it fails. Tests that depend on the wall clock must detect a step and repeat, never skip |
-| `slidingWindowCounterLimiter`: after a long idle period `winStart` advances only one window, and `retryAfter` divides by zero when `prevCount` is 0. Found by reading, not reproduced | Extra requests can pass; RiskGate does not use this class |
-| Benchmark numbers in `benchmark_results/` were recorded before the clock problem was found; whether they are affected is unknown | Do not extend or compare them without a re-run |
+| `slidingWindowCounterLimiter`: after a long idle period `winStart` advances only one window, and `retryAfter` divides by zero when `prevCount` is 0. Both reproduced in the audit, not fixed | Extra requests can pass; RiskGate does not use this class |
+| Benchmark numbers in `benchmark_results/` were recorded before the clock problem was found; whether they are affected is unknown. `avg_latency_ns` of multi-threaded cases is total time divided by all operations, not a latency; baseline and final come from different programs | Do not extend or compare them without a re-run, and claim no speedup |
+| Findings of `docs/riskgate/FINAL_AUDIT_REPORT.md` that are still open (section J) | Most are described in `LIMITATIONS.md` |

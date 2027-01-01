@@ -1,0 +1,288 @@
+{
+ "published": {
+  "limits": {
+   "rate_60": 5.280271914929753,
+   "auth_fail_ratio_600": 0.31040310271484933,
+   "not_found_ratio_600": 0.07692307692307693
+  },
+  "thresholds": {
+   "throttle": 1.0333548125514183,
+   "restrict": 1.1111111111111114
+  },
+  "validation": {
+   "recall": {
+    "value": 0.975,
+    "interval": [
+     0.95,
+     0.995
+    ]
+   },
+   "false_positive_rate": {
+    "value": 0.01,
+    "interval": [
+     0.0033333333333333335,
+     0.018333333333333333
+    ]
+   },
+   "throttled": {
+    "A1": "40 of 40",
+    "A2": "40 of 40",
+    "A3": "35 of 40",
+    "A4": "40 of 40",
+    "A5": "40 of 40",
+    "N1": "2 of 100",
+    "N2": "0 of 100",
+    "N3": "3 of 100",
+    "N4": "0 of 100",
+    "N5": "1 of 100",
+    "N6": "0 of 100"
+   }
+  },
+  "test_a": {
+   "recall": {
+    "value": 0.92,
+    "interval": [
+     0.88,
+     0.955
+    ]
+   },
+   "false_positive_rate": {
+    "value": 0.008333333333333333,
+    "interval": [
+     0.0016666666666666668,
+     0.016666666666666666
+    ]
+   },
+   "throttled": {
+    "A1": "39 of 40",
+    "A2": "40 of 40",
+    "A3": "33 of 40",
+    "A4": "38 of 40",
+    "A5": "34 of 40",
+    "N1": "1 of 100",
+    "N2": "0 of 100",
+    "N3": "3 of 100",
+    "N4": "0 of 100",
+    "N5": "1 of 100",
+    "N6": "0 of 100"
+   }
+  },
+  "test_b": {
+   "recall": {
+    "value": 0.56,
+    "interval": [
+     0.49,
+     0.63
+    ]
+   },
+   "false_positive_rate": {
+    "value": 0.335,
+    "interval": [
+     0.29,
+     0.3825
+    ]
+   },
+   "throttled": {
+    "B1": "50 of 50",
+    "B2": "0 of 50",
+    "B3": "45 of 50",
+    "B4": "17 of 50",
+    "N7": "1 of 134",
+    "N8": "133 of 133",
+    "N9": "0 of 133"
+   }
+  }
+ },
+ "published_with_client_errors": {
+  "limits": {
+   "rate_60": 5.280271914929753,
+   "auth_fail_ratio_600": 0.31040310271484933,
+   "not_found_ratio_600": 0.07692307692307693,
+   "client_error_ratio_600": 0.4
+  },
+  "thresholds": {
+   "throttle": 1.0250161094135637,
+   "restrict": 1.0833333333333335
+  },
+  "validation": {
+   "recall": {
+    "value": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "false_positive_rate": {
+    "value": 0.01,
+    "interval": [
+     0.0033333333333333335,
+     0.018333333333333333
+    ]
+   },
+   "throttled": {
+    "A1": "40 of 40",
+    "A2": "40 of 40",
+    "A3": "40 of 40",
+    "A4": "40 of 40",
+    "A5": "40 of 40",
+    "N1": "2 of 100",
+    "N2": "0 of 100",
+    "N3": "3 of 100",
+    "N4": "0 of 100",
+    "N5": "1 of 100",
+    "N6": "0 of 100"
+   }
+  },
+  "test_a": {
+   "recall": {
+    "value": 0.95,
+    "interval": [
+     0.92,
+     0.98
+    ]
+   },
+   "false_positive_rate": {
+    "value": 0.008333333333333333,
+    "interval": [
+     0.0016666666666666668,
+     0.016666666666666666
+    ]
+   },
+   "throttled": {
+    "A1": "39 of 40",
+    "A2": "40 of 40",
+    "A3": "39 of 40",
+    "A4": "38 of 40",
+    "A5": "34 of 40",
+    "N1": "1 of 100",
+    "N2": "0 of 100",
+    "N3": "3 of 100",
+    "N4": "0 of 100",
+    "N5": "1 of 100",
+    "N6": "0 of 100"
+   }
+  },
+  "test_b": {
+   "recall": {
+    "value": 0.95,
+    "interval": [
+     0.92,
+     0.975
+    ]
+   },
+   "false_positive_rate": {
+    "value": 0.335,
+    "interval": [
+     0.29,
+     0.3825
+    ]
+   },
+   "throttled": {
+    "B1": "50 of 50",
+    "B2": "50 of 50",
+    "B3": "50 of 50",
+    "B4": "40 of 50",
+    "N7": "1 of 134",
+    "N8": "133 of 133",
+    "N9": "0 of 133"
+   }
+  }
+ },
+ "hand_written": {
+  "limits": {
+   "rate_60": 5.484796933490655,
+   "sequential_id_ratio_600": 0.7,
+   "auth_fail_ratio_600": 0.5,
+   "not_found_ratio_600": 0.4,
+   "client_error_ratio_600": 0.4,
+   "login_share_600": 0.8
+  },
+  "thresholds": {
+   "throttle": 1.069178530518737,
+   "restrict": 1.069307885097359
+  },
+  "validation": {
+   "recall": {
+    "value": 0.74,
+    "interval": [
+     0.68,
+     0.8
+    ]
+   },
+   "false_positive_rate": {
+    "value": 0.01,
+    "interval": [
+     0.0033333333333333335,
+     0.018333333333333333
+    ]
+   },
+   "throttled": {
+    "A1": "40 of 40",
+    "A2": "40 of 40",
+    "A3": "40 of 40",
+    "A4": "9 of 40",
+    "A5": "19 of 40",
+    "N1": "0 of 100",
+    "N2": "0 of 100",
+    "N3": "0 of 100",
+    "N4": "6 of 100",
+    "N5": "0 of 100",
+    "N6": "0 of 100"
+   }
+  },
+  "test_a": {
+   "recall": {
+    "value": 0.74,
+    "interval": [
+     0.68,
+     0.8
+    ]
+   },
+   "false_positive_rate": {
+    "value": 0.015,
+    "interval": [
+     0.006666666666666667,
+     0.025
+    ]
+   },
+   "throttled": {
+    "A1": "39 of 40",
+    "A2": "40 of 40",
+    "A3": "39 of 40",
+    "A4": "10 of 40",
+    "A5": "20 of 40",
+    "N1": "0 of 100",
+    "N2": "0 of 100",
+    "N3": "0 of 100",
+    "N4": "9 of 100",
+    "N5": "0 of 100",
+    "N6": "0 of 100"
+   }
+  },
+  "test_b": {
+   "recall": {
+    "value": 0.82,
+    "interval": [
+     0.765,
+     0.87
+    ]
+   },
+   "false_positive_rate": {
+    "value": 0.095,
+    "interval": [
+     0.0675,
+     0.125
+    ]
+   },
+   "throttled": {
+    "B1": "50 of 50",
+    "B2": "50 of 50",
+    "B3": "50 of 50",
+    "B4": "14 of 50",
+    "N7": "0 of 134",
+    "N8": "38 of 133",
+    "N9": "0 of 133"
+   }
+  }
+ }
+}

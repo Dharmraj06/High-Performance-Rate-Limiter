@@ -27,7 +27,7 @@ const RESULTS = [
   {
     verdict: 'No',
     question: 'Does ML spot unseen kinds of abuse better than simple rules?',
-    detail: 'It caught 57.5% of the abusive clients, tuned rules 56.0%. The difference is within chance.',
+    detail: 'It caught 57.5% of the abusive clients, tuned rules 56.0%. We found later that one obvious rule more would have caught 95%, so for unknown attacks we recommend rules.',
   },
   {
     verdict: 'No',
@@ -37,7 +37,7 @@ const RESULTS = [
   {
     verdict: 'Yes',
     question: 'Is the added delay small?',
-    detail: 'About 0.02 ms for the median request and at most 1.4 ms at p99, compared with conventional limits, at half load on shared GitHub machines.',
+    detail: 'About 0.02 ms for the median request and at most 1.4 ms at p99 more than conventional limits, at half load on shared GitHub machines. Compared with no gateway, up to 0.17 ms and 1.8 ms.',
   },
 ]
 
@@ -50,7 +50,9 @@ const FAILURES = [
 const LIMITS = [
   'All traffic was generated, and one author wrote both the attacks and the normal clients.',
   'It slowed down every client of a legitimate app with many dead links.',
-  'It did not notice coupon guessing at all.',
+  'The model did not notice coupon guessing at all. Better rules would have.',
+  'A client that was slowed down stays so for about 10 minutes after it starts to behave well.',
+  'A few computers with slow connections can still block the gateway, so public use needs a proxy in front.',
   'If abuse is rare, most alarms are false: with 1% abusive clients, about two of three slowed clients would be legitimate.',
 ]
 

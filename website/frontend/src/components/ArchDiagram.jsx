@@ -425,7 +425,7 @@ export function RedisDiagram() {
       </div>
 
       <Annotation mt={12}>
-        Redis enables cross-server quota sharing · latency ~81 µs vs ~47 ns in-memory
+        Redis enables cross-server quota sharing · about 81 µs per call, 0.3 µs in memory
       </Annotation>
     </div>
   )

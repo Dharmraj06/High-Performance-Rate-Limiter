@@ -84,4 +84,9 @@ One episode is one client address behaving in one way for 10 minutes. Splits nev
 - The API behind the gateway is a minimal server (`benchmarks/loadTestUpstream.cpp`) instead of the existing
   `/unlimited`, whose 8 threads cannot serve the gateway's 64 connections.
 
-No deviations so far.
+**1 January 2027, after an audit.** The first published results left out two things this plan promises: the recommendation
+(Questions) and how long legitimate clients were tightened (Measures). Both were added to [RESULTS.md](RESULTS.md). The
+comparison with better rules there is an explanation made after the tests, not part of this plan.
+
+**1 January 2027, frozen files.** Defects in the gateway and the risk service were repaired after all measurements. The tags
+stay where they are and mark the measured version; the recorder refuses test recordings with the changed one.

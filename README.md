@@ -49,9 +49,9 @@ Measured with generated traffic, against pass marks published beforehand. Two of
 
 | Question | Result |
 |---|---|
-| Does ML detect **unseen** kinds of abuse better than simple tuned rules? | **No:** 57.5% against 56.0% of abusive clients |
+| Does ML detect **unseen** kinds of abuse better than simple tuned rules? | **No:** 57.5% against 56.0% of abusive clients. Found later: one obvious rule more would have caught [95%](docs/riskgate/RESULTS.md#better-rules), so for unknown attacks we recommend rules |
 | Does it reduce abuse at almost no cost to legitimate clients? | **No.** 80% less abuse got through than with conventional limits, but 0.66 percentage points more legitimate requests were refused; 0.5 were allowed. An app with many dead links pays almost all of it |
-| Is the added latency small? | **Yes:** about 0.02 ms on the median and at most 1.4 ms on p99, at half load on shared machines |
+| Is the added latency small? | **Yes:** about 0.02 ms on the median and at most 1.4 ms on p99 more than conventional limits, at half load on shared machines. Compared with no gateway: up to 0.17 ms and 1.8 ms |
 
 ## Documentation
 
@@ -76,8 +76,8 @@ RiskGate grew out of this library: four in-memory algorithms and a Redis token b
 |---|---|
 | **Algorithms** | Fixed Window, Sliding Window Log, Sliding Window Counter, Token Bucket (In-Memory + Distributed) |
 | **Concurrency Model** | 64 Independent Shards (Fine-grained per-shard `std::mutex`) |
-| **Peak Throughput** | **31.74M+ ops/sec** (In-Memory, Release Build) |
-| **Minimum Latency** | **31.5 ns** (Fixed Window, Multi-Client) |
+| **Peak Throughput** | **31.74M ops/sec** (Fixed Window, in memory, 8 threads with many clients, one short run) |
+| **Time per Call** | 260 to 311 ns in memory (one thread), about 81 µs with Redis |
 | **Distributed Backend** | Redis + Atomic Server-Side Lua Script + `Redis TIME` clock sync |
 | **Memory Management** | Opportunistic Shard-Level Expiration + Explicit Inactive Client Cleanup |
 | **HTTP Interface** | Embedded HTTP Service (`cpp-httplib`) with standard rate-limit headers |
@@ -89,11 +89,11 @@ RiskGate grew out of this library: four in-memory algorithms and a Redis token b
 | Feature | Description |
 |---|---|
 | **Multiple Algorithms** | Fixed Window, Sliding Window Log, Sliding Window Counter, and Token Bucket implementations. |
-| **Sharded Concurrency** | 64 independent mutex-protected shards eliminate multi-client lock contention. |
-| **State Expiration** | Opportunistic and explicit cleanup reclaims inactive client memory deterministically. |
+| **Sharded Concurrency** | 64 independent mutex-protected shards reduce lock contention between clients. |
+| **State Expiration** | Opportunistic and explicit cleanup reclaims the memory of inactive clients. |
 | **Distributed Limiting** | Redis-backed Token Bucket shares rate-limiting state across independent server instances. |
 | **Atomic Lua Execution** | Evaluates time, refills tokens, and deducts quota in a single atomic server-side script. |
-| **Fail-Closed Safety** | Defensively rejects requests on Redis connection failure to prevent system crashes. |
+| **Fail-Closed Safety** | Rejects requests when Redis cannot be reached, instead of letting them through. |
 | **Dual Benchmarking** | Comprehensive profiling via both Google Benchmark and a standalone `std::chrono` suite. |
 
 ---
@@ -140,8 +140,8 @@ flowchart TD
 | Algorithm | Accuracy | Time Complexity | Memory Complexity | Best Use Case |
 |---|---|---|---|---|
 | **Fixed Window** | Low (allows 2x burst at boundaries) | $O(1)$ | $O(1)$ per client | Simple interval-based quotas (e.g., hourly limits). |
-| **Sliding Window Log** | 100% Exact | $O(N)$ worst-case | $O(N)$ where $N$ is request count | Strict security APIs requiring mathematically exact rate limits. |
-| **Sliding Window Counter** | High Approximation | $O(1)$ | $O(1)$ (~32 bytes per client) | Ultra-high throughput APIs requiring burst protection with minimal RAM. |
+| **Sliding Window Log** | Exact | $O(N)$ worst-case | $O(N)$ where $N$ is request count | Strict security APIs requiring mathematically exact rate limits. |
+| **Sliding Window Counter** | High Approximation | $O(1)$ | $O(1)$ per client | Ultra-high throughput APIs requiring burst protection with minimal RAM. |
 | **Token Bucket (In-Memory)** | High (continuous refill) | $O(1)$ | $O(1)$ per client | APIs that must accommodate short bursts while bounding sustained rate. |
 | **Redis Token Bucket** | High (distributed refill) | $O(1)$ | $O(1)$ in Redis | Multi-node microservice clusters sharing unified global limits. |
 
@@ -178,7 +178,7 @@ flowchart LR
 
 - **Same-Client Requests**: Map to the same shard and remain safely serialized to prevent race conditions.
 - **Cross-Client Requests**: Distribute across 64 shards, executing in parallel without blocking each other.
-- **Contention Reduction**: Independent mutexes reduce multi-core lock contention significantly (Fixed Window sees 8.8x improvement; Sliding Window Counter sees 7.6x).
+- **Contention Reduction**: Independent mutexes let calls for clients in different shards run at the same time. How much faster this is than a single mutex was not measured with one and the same program.
 
 ---
 
@@ -247,17 +247,19 @@ Fields: tokens, last_refill"]
 
 ### Benchmark Results
 
-> **Note:** These numbers were recorded on a development computer whose clock was later found to be unreliable. They have not been measured again, so treat them as approximate.
+> **Note:** Treat these numbers as approximate. Each comes from one short run without warm-up, on a development computer whose clock was later found to be unreliable, and it is not certain that the recorded run was a Release build. They have not been measured again.
 
-#### Performance Snapshot (Release Build, -O3)
-
-| Algorithm | Backend | Total Operations | Throughput | Avg Latency |
+| Algorithm | Backend | 8 threads, many clients | One thread | Time per call, one thread |
 |---|---|---:|---:|---:|
-| **Fixed Window** | Sharded In-Memory | 2,000,000 | **31.74M ops/sec** | **31.5 ns** |
-| **Sliding Window Counter** | Sharded In-Memory | 2,000,000 | **22.99M ops/sec** | **43.5 ns** |
-| **Sliding Window Log** | Sharded In-Memory | 2,000,000 | **21.51M ops/sec** | **46.5 ns** |
-| **Token Bucket** | Sharded In-Memory | 2,000,000 | **21.04M ops/sec** | **47.5 ns** |
-| **Redis Token Bucket** | Distributed (Redis + Lua) | 20,000 | **12,284 ops/sec** | **81.4 µs** |
+| **Fixed Window** | Sharded In-Memory | **31.74M ops/sec** | 3.22M ops/sec | 311 ns |
+| **Sliding Window Counter** | Sharded In-Memory | **22.99M ops/sec** | 3.85M ops/sec | 260 ns |
+| **Sliding Window Log** | Sharded In-Memory | **21.51M ops/sec** | 3.68M ops/sec | 272 ns |
+| **Token Bucket** | Sharded In-Memory | **21.04M ops/sec** | 3.27M ops/sec | 306 ns |
+| **Redis Token Bucket** | Distributed (Redis + Lua) | – | 12,284 ops/sec | 81.4 µs |
+
+With 8 threads and **one shared client**, all calls wait for the same mutex: 0.95M to 1.50M ops/sec.
+
+> **Corrected on 1 January 2027:** earlier versions gave 31.5 ns as latency. That was the total time divided by the operations of all 8 threads, not the duration of a call; the `avg_latency_ns` of the multi-threaded cases in `final.json` has the same meaning. They also claimed a gain of 8.8x from sharding. It compared two different benchmark programs and left out the cases that came out slower: Fixed Window took 67 ns per call in the baseline with one thread and 311 ns in the final run.
 
 > **Comparative Context**: Redis benchmarks measure full IPC socket round-trips, Linux kernel context switching, protocol serialization (`hiredis`), and Redis Lua interpretation. In-memory limiters measure direct CPU cache and RAM access.
 
@@ -265,8 +267,8 @@ Fields: tokens, last_refill"]
 
 ### Performance Summary
 
-- **Fastest Multi-Client Implementation**: Fixed Window achieves **31.74M ops/sec** with **31.5 ns** average latency in the multi-client benchmark.
-- **Lock Contention Significantly Reduced**: 64-shard architecture allows threads serving different clients to execute concurrently without contending on a shared lock.
+- **Highest Throughput**: Fixed Window, with **31.74M ops/sec** on 8 threads with many clients.
+- **Less Lock Contention**: with 64 shards, threads serving different clients only wait for each other if the clients share a shard.
 - **Memory vs. Accuracy Trade-Off**: Sliding Window Log guarantees exact boundary enforcement but stores a timestamp per request (O(N) memory); Sliding Window Counter uses O(1) memory with high approximation accuracy and achieves 22.99M ops/sec.
 - **Distributed Coordination**: Redis introduces network latency (~81.4 µs per operation) in exchange for cross-server global quota consistency.
 

@@ -44,15 +44,23 @@ Solid lines are the path of a request. Dotted lines happen in the background, or
 ## One request
 
 1. The client is its socket address. `X-Forwarded-For` counts only if the request comes from an address in
-   `TRUSTED_PROXIES`. IPv6 addresses are grouped by `/64`.
+   `TRUSTED_PROXIES`; then all its lines are read. IPv6 addresses are grouped by `/64`. Towards the API, the gateway writes
+   this header itself and removes similar ones, such as `X-Real-IP` and `Forwarded`.
 2. The path becomes a template: `/orders/1042` is `/orders/{id}`.
 3. One Lua call reads the client's tier, refills its bucket and takes a token. `POST /login` needs a token from a second,
-   stricter bucket as well; either both are taken or none.
+   stricter bucket as well; either both are taken or none. Other spellings of the path, such as `/LOGIN` or `/x/../login`,
+   count as well.
 4. The request is forwarded, or refused with 429 and `Retry-After`.
 5. An event goes into a queue in memory. If the queue is full, the event is dropped and counted; the request never waits.
 
 An event has the request ID, time, address, method, template, a hash of the path, the numeric ID in it, status, decision,
-tier and duration. It never contains bodies, tokens or query values.
+tier and duration. It never contains bodies, headers or query values. Parts of the path that are not numbers or long
+hexadecimal values are kept, so a secret in a path would be stored.
+
+**Slow clients.** A connection occupies one of 64 threads. A request must arrive completely within 15 s
+(`REQUEST_TIMEOUT_MS`), one address may hold half of the threads (`MAX_CONNECTIONS_PER_CLIENT`, further connections get a
+503), and the API has 5 s for its complete answer (`UPSTREAM_TIMEOUT_MS`). After a request whose end is not certain, the
+connection is closed, so that no part of it can pass for another request (`gateway/src/boundedServer.cpp`).
 
 ## In the background
 
@@ -69,18 +77,21 @@ tier and duration. It never contains bodies, tokens or query values.
 | THROTTLE | 5 | 0.75 | score over the threshold on two ticks, with at least 5 new requests between them |
 | RESTRICT | 2 | 0.1 | the same again |
 
-A client goes down one tier after 30 s with a clearly lower score. Nobody is banned.
+A client goes down one tier after 30 s with a clearly lower score. As the score looks back 10 minutes, that takes about 10
+minutes of good behaviour. Nobody is banned.
 
 ## When something fails
 
 | Failure | Effect |
 |---|---|
 | Risk service stops, has no model or falls behind | Tiers expire within 60 s. The conventional limits stay |
-| Risk service starts again | It reads the last 10 minutes of events first, so it knows its clients again |
+| Risk service has an unexpected error | If one client causes it, only that client's window is discarded. Otherwise the process ends, and Docker restarts it |
+| Risk service starts again | It reads the last 10 minutes of events first, as far as the stream still has them (about 200,000 events) |
 | Redis stops, or takes over 50 ms | The gateway limits from memory with the conventional limits, and tries Redis again every 500 ms |
 | Your API stops | Clients get 502 or 504; limits still apply |
 
-Each of these has a test: [PERFORMANCE.md](PERFORMANCE.md#failures).
+Each of these has a test: [PERFORMANCE.md](PERFORMANCE.md#failures). The restart by Docker is its own feature and is not
+tested here.
 
 ## Why it is built this way
 

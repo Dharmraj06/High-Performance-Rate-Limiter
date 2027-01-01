@@ -58,12 +58,17 @@ curl -i http://127.0.0.1:8088/products/1
 docker compose down
 ```
 
-To compare, start with `SCORER=rules` for rules instead of the model, or `GATEWAY_MODE=conventional` for no tiers at all.
-With the latter the traffic step still shows tiers, because the risk service keeps judging, but it ends with an error,
+To compare, use `SCORER=rules` for rules instead of the model, or `GATEWAY_MODE=conventional` for no tiers at all. Put the
+setting in front of **both** commands; otherwise the second one silently restarts the services with the normal settings.
+With `conventional` the traffic step still shows tiers, because the risk service keeps judging, but it ends with an error,
 since nobody is slowed down:
 
 ```bash
 GATEWAY_MODE=conventional docker compose up --wait
+```
+
+```bash
+GATEWAY_MODE=conventional docker compose run --rm traffic
 ```
 
 ## B: without Docker, about 3 minutes
@@ -80,9 +85,12 @@ make demo
 
 | Question | Answer |
 |---|---|
-| Is ML better than rules? | At unseen kinds of abuse, no: 57.5% against 56.0% caught. In the live test it let 27% less abuse through than a simple set of rules |
+| Is ML better than rules? | At unseen kinds of abuse, no: 57.5% against 56.0% caught. We later found that one more obvious rule would have caught 95%, so for unknown attacks we recommend rules. ML was better at the kinds it was trained on, and let 27% less abuse through in the live test, but against the weaker rules |
+| Then why is ML the default? | Because it is the version that was measured live. Rules are one setting away, `SCORER=rules`, but the better set was not tested live |
 | Does it hurt normal users? | Usually not. But an app with many dead links was slowed down every time, and 0.66 percentage points more legitimate requests were refused than with conventional limits |
-| Does it slow down the API? | By about 0.02 ms for a typical request and at most 1.4 ms for the slowest 1%, at half load on shared machines |
+| Does it slow down the API? | Compared with no gateway, by 0.12 to 0.17 ms for a typical request and 1.3 to 1.8 ms for the slowest 1%, at half load on shared machines. Almost all of the first is ordinary rate limiting; the detection adds about 0.02 ms to it, and up to 1.4 ms to the slowest 1% |
+| How soon is a client free again? | After about 10 minutes of good behaviour, because the service looks back that far |
+| Can it be attacked itself? | One computer can no longer block it with slow connections, but several can. It needs a proxy in front for public use |
 | What if the ML part crashes? | Requests never wait for it. Its limits expire after a minute and the ordinary ones stay |
 | Is the traffic real? | No, all of it is generated. That is the main limit of these results |
 
