@@ -428,4 +428,4 @@ rate-limiter/
 
 An overview of RiskGate, the original rate limiter and its benchmarks:
 
-**[https://high-performance-rate-limiter.vercel.app/](https://high-performance-rate-limiter.vercel.app/)**
+**[https://riskgate-api.vercel.app/](https://riskgate-api.vercel.app/)**
