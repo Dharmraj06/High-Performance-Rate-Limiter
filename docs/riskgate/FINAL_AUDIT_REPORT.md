@@ -378,6 +378,7 @@ The owner approved the fixes needed for the demonstration, including changes to 
 | M05, M12, M17, M18, L10 | Texts corrected, limits added | Read |
 | M08 | The API has a total time limit | `test_hostile_clients.py` |
 | M19 | Demo guide gives the setting to both commands | The same test with containers; the setting stays |
+| C4 (task) | The release check was repeated from a fresh clone | [ROADMAP.md](ROADMAP.md#repeated-after-the-audit-repairs) |
 | L06 | Forged address headers are removed. The other two points of L06 are open | `test_hostile_clients.py` |
 
 The new and extended tests were also run against the code before the repairs: 46 test cases fail there. With the thread,

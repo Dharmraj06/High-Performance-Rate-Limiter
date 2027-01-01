@@ -145,3 +145,17 @@ Do not run load tests in parallel with anything, or heavy builds during E3 and E
 - `make train` needs the recordings, which are not in Git but attached to the release: `scripts/fetch_data.sh` (121 MB).
 - `test_load.py` failed once in the clone while a training started at the same time. It passed in all 16 repetitions, 13 of
   them under load. The cause was not found; a server that needed over 20 s to start is likely.
+
+### Repeated after the audit repairs
+
+1 January 2027, in a fresh clone of commit `d19b142`, before it was pushed. What was repaired:
+[FINAL_AUDIT_REPORT.md](FINAL_AUDIT_REPORT.md#j-after-the-audit).
+
+| Checked | Result |
+|---|---|
+| `scripts/setup.sh`, build without warnings from RiskGate's code | Yes |
+| All tests | 261 Python and 10 C++ tests passed, none skipped |
+| `make demo` | All steps worked |
+| `scripts/fetch_data.sh`, then `make train` | All four `model.json` files identical, so the repairs did not change the features of the recordings |
+| Website: `npm ci`, lint, build | Worked, one lint warning in `Benchmarks.jsx` that existed before |
+| `scripts/compose_smoke.sh` | All checks passed, in the working copy with the same code |
