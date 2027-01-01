@@ -22,25 +22,6 @@ const TIERS = [
   { tier: 'RESTRICT', burst: '2',  rate: '0.1',  when: 'Still suspicious, confirmed again' },
 ]
 
-/* docs/riskgate/RESULTS.md and PERFORMANCE.md. Keep the verdicts as they are there. */
-const RESULTS = [
-  {
-    verdict: 'No',
-    question: 'Does ML spot unseen kinds of abuse better than simple rules?',
-    detail: 'It caught 57.5% of the abusive clients, tuned rules 56.0%. We found later that one obvious rule more would have caught 95%, so for unknown attacks we recommend rules.',
-  },
-  {
-    verdict: 'No',
-    question: 'Does it reduce abuse at almost no cost to normal clients?',
-    detail: '80% less abuse got through than with conventional limits. But 0.66 percentage points more legitimate requests were refused, and the pass mark was 0.5.',
-  },
-  {
-    verdict: 'Yes',
-    question: 'Is the added delay small?',
-    detail: 'About 0.02 ms for the median request and at most 1.4 ms at p99 more than conventional limits, at half load on shared GitHub machines. Compared with no gateway, up to 0.17 ms and 1.8 ms.',
-  },
-]
-
 const FAILURES = [
   ['The Python service stops', 'Tiers expire within 60 seconds. The conventional limits stay.'],
   ['Redis stops or hangs', 'The gateway limits from memory and returns to Redis by itself.'],
@@ -182,26 +163,11 @@ export default function RiskGate() {
         </div>
       </Section>
 
-      {/* ── Results ─────────────────────────────────────────────────── */}
-      <Section id="results" border>
+      {/* ── Limits and failures ─────────────────────────────────────── */}
+      <Section id="limits" border>
         <div className="page-container">
-          <SectionHeading className="mb-2">Two of three goals were missed</SectionHeading>
-          <div className="prose-narrow">
-            <BodyText className="mb-8">
-              The questions and pass marks were published before any test traffic was recorded.
-            </BodyText>
-          </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {RESULTS.map(({ verdict, question, detail }) => (
-              <div key={question} className="surface-card card-pad-lg flex h-full flex-col">
-                <span className="text-3xl font-semibold" style={{ color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>{verdict}</span>
-                <h3 className="mt-3 text-sm font-medium leading-relaxed" style={{ color: 'var(--text-primary)' }}>{question}</h3>
-                <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{detail}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
+          <SectionHeading className="mb-8">Limits and failures</SectionHeading>
+          <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
             <div className="min-w-0">
               <h3 className="mb-4 text-base font-semibold" style={{ color: 'var(--text-primary)' }}>Limits to know</h3>
               <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>

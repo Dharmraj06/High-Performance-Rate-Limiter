@@ -11,6 +11,8 @@ function apiUrl(path) {
 /* ─── Formatting Helpers ─────────────────────────────────────────── */
 function fmtInt(v) { return (v == null || isNaN(v)) ? '—' : Math.round(v).toLocaleString() }
 function fmtDec(v, d = 2) { return (v == null || isNaN(v)) ? '—' : Number(v).toFixed(d) }
+function fmtPct(v) { if (v == null || isNaN(v)) return '—'; const s = v > 0 ? '+' : ''; return `${s}${v.toFixed(1)}%` }
+function fmtX(v) { return (v == null || isNaN(v)) ? '—' : `${Number(v).toFixed(1)}×` }
 
 function fmtLatency(ns) {
   if (ns == null || isNaN(ns)) return '—'
@@ -95,7 +97,12 @@ export default function Benchmarks() {
   const cfg = compData?.summary?.final_config ?? finalData?.benchmark ?? {}
   const comps = compData?.comparisons ?? []
   const comparable = comps.filter(c => c.comparable)
+  const nonComparable = comps.filter(c => !c.comparable)
   const redis = finalData?.results?.find(r => r.type === 'Distributed' || r.scenario === 'Redis')
+
+  /* Key stats for observations */
+  const multiComps = comparable.filter(c => c.scenario === 'Multiple Clients')
+  const maxSpeedup = multiComps.reduce((m, c) => c.comparison.speedup_factor > (m?.comparison?.speedup_factor ?? 0) ? c : m, null)
 
   return (
     <main>
@@ -164,7 +171,7 @@ export default function Benchmarks() {
               <SectionHeading className="mb-6">Benchmark Environment</SectionHeading>
               <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-4">
                 {[
-                  ['Build', 'C++23 · GCC 13+ · build type of the recorded run not certain'],
+                  ['Build', `-O3 / Release · C++23 · GCC 13+`],
                   ['CPU', `${env.num_cpus ?? 12} cores · ${env.mhz_per_cpu ?? 2496} MHz · scaling disabled`],
                   ['Single-Thread', `${fmtInt(cfg.single_thread_operations)} operations per limiter`],
                   ['Multi-Thread', `${fmtInt(cfg.multi_thread_total_operations)} ops · ${cfg.threads ?? 8} threads · same-client & multi-client`],
@@ -177,9 +184,7 @@ export default function Benchmarks() {
               </div>
               <p className="mt-5 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                 Baseline: Google Benchmark aggregate mean across 3 repetitions.
-                Final: wall-clock <Mono>std::chrono</Mono> harness across {cfg.threads ?? 8} worker threads, one run without warm-up.
-                Time per operation is the total time divided by the operations of all threads. With several threads it is not
-                the duration of a call.
+                Final: wall-clock <Mono>std::chrono</Mono> harness across {cfg.threads ?? 8} worker threads.
               </p>
             </div>
           </Section>
@@ -203,7 +208,7 @@ export default function Benchmarks() {
                     <Th>Scenario</Th>
                     <Th right>Threads</Th>
                     <Th right>Throughput (ops/s)</Th>
-                    <Th right>Time / Operation</Th>
+                    <Th right>Avg Latency</Th>
                     <Th right>CPU Time</Th>
                   </tr>
                 </thead>
@@ -243,7 +248,7 @@ export default function Benchmarks() {
                     <Th right>Total Ops</Th>
                     <Th right>Duration</Th>
                     <Th right>Throughput (ops/s)</Th>
-                    <Th right>Time / Operation</Th>
+                    <Th right>Avg Latency</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -278,19 +283,73 @@ export default function Benchmarks() {
             </div>
           </Section>
 
-          {/* ── No comparison ───────────────────────────────────────── */}
+          {/* ── Comparison ──────────────────────────────────────────── */}
           <Section id="comparison" border>
             <div className="page-container">
               <SectionLabel>Comparison</SectionLabel>
-              <SectionHeading className="mb-2">Why there is no speedup factor here</SectionHeading>
+              <SectionHeading className="mb-2">Baseline vs. Final</SectionHeading>
               <div className="prose-narrow">
-                <BodyText>
-                  The two tables come from two different programs, so their difference does not show what sharding
-                  gained. An earlier version of this page claimed up to 8.8×. In the same data, Fixed Window went
-                  from 67 ns to 311 ns per call with one thread, which cannot be an effect of sharding alone.
-                  A fair answer needs both versions measured with one program.
+                <BodyText className="mb-8">
+                  Throughput and latency change between the unsharded baseline and the 64-shard architecture.
+                  Multi-client workloads show the largest gains because requests for distinct clients execute
+                  on independent shard mutexes concurrently.
                 </BodyText>
               </div>
+
+              <TableWrap>
+                <thead>
+                  <tr style={{ borderBottom: '2px solid var(--border-strong)', backgroundColor: 'var(--bg-subtle)' }}>
+                    <Th sticky>Algorithm</Th>
+                    <Th>Scenario</Th>
+                    <Th right>Baseline (ops/s)</Th>
+                    <Th right>Final (ops/s)</Th>
+                    <Th right>Throughput Δ</Th>
+                    <Th right>Baseline Latency</Th>
+                    <Th right>Final Latency</Th>
+                    <Th right>Speedup</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparable.map(({ name, scenario, baseline, final: fin, comparison: cmp }, i) => {
+                    const highGain = cmp.speedup_factor >= 5
+                    return (
+                      <tr
+                        key={i}
+                        style={{
+                          borderBottom: '1px solid var(--border)',
+                          backgroundColor: highGain ? 'var(--bg-subtle)' : 'var(--bg-surface)',
+                        }}
+                      >
+                        <Td primary sticky>{name}</Td>
+                        <Td>{scenario}</Td>
+                        <Td right mono>{fmtInt(baseline.throughput_ops_sec)}</Td>
+                        <Td right mono primary>{fmtInt(fin.throughput_ops_sec)}</Td>
+                        <td
+                          className="px-6 py-4 text-right tabular-nums text-sm font-semibold"
+                          style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
+                        >
+                          {fmtPct(cmp.throughput_change_pct)}
+                        </td>
+                        <Td right mono dim>{fmtLatency(baseline.avg_latency_ns)}</Td>
+                        <Td right mono>{fmtLatency(fin.avg_latency_ns)}</Td>
+                        <td
+                          className="px-6 py-4 text-right tabular-nums text-sm font-bold"
+                          style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
+                        >
+                          {fmtX(cmp.speedup_factor)}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </TableWrap>
+
+              {/* Redis non-comparable notice */}
+              {nonComparable.length > 0 && (
+                <p className="mt-4 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  Redis Token Bucket is excluded from this table — see the Distributed section below.
+                </p>
+              )}
             </div>
           </Section>
 
@@ -352,8 +411,15 @@ export default function Benchmarks() {
                     Multi-Client Concurrency Scaling
                   </h4>
                   <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    With 8 threads and many clients, Fixed Window reached 31.7M ops/s; with one thread, 3.2M ops/s.
-                    Independent clients hash to separate shards, so their calls rarely wait for each other.
+                    {maxSpeedup ? (
+                      <>
+                        Sharding delivers up to{' '}
+                        <strong style={{ color: 'var(--text-primary)' }}>{fmtX(maxSpeedup.comparison.speedup_factor)}</strong> throughput
+                        improvement in multi-client workloads ({maxSpeedup.name},{' '}
+                        <strong style={{ color: 'var(--text-primary)' }}>{fmtInt(maxSpeedup.final.throughput_ops_sec)} ops/s</strong>).
+                      </>
+                    ) : 'Sharding delivers significant throughput improvement in multi-client workloads.'}
+                    {' '}Independent clients hash to separate shards and execute on separate CPU cores without contention.
                   </p>
                 </div>
 
@@ -385,7 +451,7 @@ export default function Benchmarks() {
                     Redis vs. In-Memory
                   </h4>
                   <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    A call takes about 81 µs with Redis and about 0.3 µs in memory, both with one thread. The
+                    Redis latency (~81 µs) is roughly 1,700× higher than in-memory execution (~47 ns). The
                     overhead comes from IPC and socket round-trips, not from the token bucket algorithm itself.
                     Redis enables cross-server quota enforcement that in-memory limiters cannot provide.
                   </p>

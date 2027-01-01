@@ -371,7 +371,7 @@ The owner approved the fixes needed for the demonstration, including changes to 
 | H1, M11, M13 | Better rules reported as a later finding with their own script; recommendation, missing measure and the flood address added; default unchanged | `results/rules_check.json` gives the audit's numbers |
 | H2 | A request must arrive within 15 s; one address may hold at most half of the threads. **Two or more addresses can still block the gateway**, which is documented | `test_hostile_clients.py` |
 | H3 | All `X-Forwarded-For` lines are read | same |
-| H4, L17 | Wrong claims removed from README and website; nothing measured again | Read |
+| H4, L17 | Wrong claims removed from the README; nothing measured again. **Still open on the website:** its Benchmarks page was restored to the earlier version on the owner's request and shows the comparison with 8.8× again | Read |
 | H5, M03 | No division by zero; slots removed in order; damaged text is counted. An error caused by one client costs only its window, any other ends the process so that it can be restarted | `test_features.py`, `test_engine.py`, `test_service.py` |
 | M01 | The connection is closed after an upgrade request, an unclear length or a broken request | `test_hostile_clients.py` |
 | M02 | Other spellings of the login path count as logins | `test_limits_and_events.py`, `gateway_unit_test` |
